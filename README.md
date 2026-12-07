@@ -65,7 +65,7 @@
 | Layer | Technology |
 |-------|------------|
 | **Backend** | Python 3.11+, Flask 3.1.2, Flask-Login, Flask-SQLAlchemy, Flask-Migrate |
-| **Real-Time** | Flask-SocketIO, python-socketio, Eventlet + Jitsi Meet |
+| **Real-Time** | Flask-SocketIO, python-socketio, simple-websocket (`gthread`) + Jitsi Meet |
 | **Database** | SQLite (dev) / PostgreSQL (production via Alembic migrations) |
 | **Caching & Scaling** | Flask-Caching (`RedisCache` / `SimpleCache`), Redis Pub/Sub, Nginx (`ip_hash`) |
 | **Auth & Email** | Google OAuth 2.0, Werkzeug Hashing, Flask-Mail (Gmail SMTP) |
@@ -158,7 +158,7 @@ Skills-Swap/
 ├── forms.py                  # WTForms validators
 ├── models.py                 # All 13+ SQLAlchemy models & User helpers
 ├── nginx.conf                # Sticky-session Nginx load balancer config
-├── Procfile                  # Gunicorn + Eventlet start command
+├── Procfile                  # Gunicorn + gthread/WebSocket start command
 ├── render.yaml               # Render Blueprint (Web + PostgreSQL + healthcheck)
 ├── requirements.txt          # Production Python dependencies
 ├── requirements-dev.txt      # Dev/lint dependencies
@@ -235,7 +235,7 @@ Covers **33 test cases** across authentication, Google OAuth + avatar sync, expl
 ## Production Deployment on Render 🌐
 
 1. Push your repository to GitHub (`origin/main`).
-2. In [Render](https://render.com), select **New + → Blueprint** and connect the repository (`render.yaml` configures PostgreSQL, `flask db upgrade`, Eventlet Gunicorn `-w 1`, and `/health`).
+2. In [Render](https://render.com), select **New + → Web Service** (or Blueprint) and connect the repository (uses `gthread -w 1 --threads 20` + `simple-websocket`).
 3. Set your environment variables in Render (`GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `CORS_ALLOWED_ORIGINS`, optional `MAIL_*`, and optional `REDIS_URL` for multi-instance scaling).
 4. Add `https://<your-render-url>/auth/google/callback` to Google Cloud Console's Authorized Redirect URIs.
 5. *(Optional)* Set `APP_HEALTH_URL` in GitHub Repo **Settings → Variables → Actions** (and/or add an external monitor on [cron-job.org](https://cron-job.org) / [UptimeRobot](https://uptimerobot.com)) to keep the service awake every 5 minutes.
