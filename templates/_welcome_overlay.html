@@ -1,0 +1,154 @@
+<!-- Load Apple-style Cursive Font -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alex+Brush&display=swap" rel="stylesheet">
+
+<!-- ====== CINEMATIC CALLIGRAPHY WELCOME OVERLAY ====== -->
+<div id="apple-login-overlay" class="apple-overlay" aria-hidden="true">
+    <div class="apple-ambient-glow"></div>
+    <div class="apple-stage-wrapper">
+        <div class="apple-svg-wrap">
+            <svg id="apple-svg-stage" class="apple-svg-stage" viewBox="0 0 1000 380" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                    <clipPath id="tangerine-wipe-clip">
+                        <rect id="tangerine-wipe-rect" x="0" y="0" width="0" height="380" />
+                    </clipPath>
+                    <filter id="appleTubeGlow" x="-50%" y="-50%" width="200%" height="200%">
+                        <feGaussianBlur stdDeviation="2.5" result="blurCore"/>
+                        <feGaussianBlur stdDeviation="9" result="blurMedium"/>
+                        <feGaussianBlur stdDeviation="22" result="blurAura"/>
+                        <feMerge>
+                            <feMergeNode in="blurAura"/>
+                            <feMergeNode in="blurMedium"/>
+                            <feMergeNode in="blurCore"/>
+                            <feMergeNode in="SourceGraphic"/>
+                        </feMerge>
+                    </filter>
+                </defs>
+
+                <text id="apple-stroke-text" class="tangerine-apple-stroke" x="500" y="225" text-anchor="middle">Lucky</text>
+
+                <g clip-path="url(#tangerine-wipe-clip)">
+                    <text id="apple-fill-text" class="tangerine-apple-fill" x="500" y="225" text-anchor="middle">Lucky</text>
+                </g>
+
+                <circle id="apple-pen-cursor" class="apple-pen-cursor" cx="0" cy="0" r="6" />
+            </svg>
+            <div id="apple-shimmer-layer" class="apple-shimmer-mask"></div>
+        </div>
+
+        <div id="apple-subline-box" class="apple-subline-box">
+            <span id="apple-subline" class="apple-subline-text">WELCOME BACK, LUCKY</span>
+            <div class="apple-progress-track">
+                <div id="apple-progress-fill" class="apple-progress-fill"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+let activeAppleAnim = null;
+
+function playAppleAnimation(displayName, redirectUrl) {
+    const overlay = document.getElementById('apple-login-overlay');
+    const strokeText = document.getElementById('apple-stroke-text');
+    const fillText = document.getElementById('apple-fill-text');
+    const wipeRect = document.getElementById('tangerine-wipe-rect');
+    const cursorEl = document.getElementById('apple-pen-cursor');
+    const subline = document.getElementById('apple-subline');
+
+    if (!overlay || !strokeText) {
+        if (redirectUrl) window.location.href = redirectUrl;
+        return;
+    }
+
+    if (activeAppleAnim) {
+        cancelAnimationFrame(activeAppleAnim);
+    }
+
+    let raw = (displayName || "Lucky").trim().replace(/[_.-]+/g, ' ');
+    let firstWord = raw.split(/\s+/)[0] || "Lucky";
+    let cleanName = firstWord.charAt(0).toUpperCase() + firstWord.slice(1).toLowerCase();
+
+    strokeText.textContent = cleanName;
+    fillText.textContent = cleanName;
+
+    if (subline) {
+        subline.textContent = `WELCOME BACK, ${cleanName.toUpperCase()}`;
+    }
+
+    overlay.classList.remove('exit', 'shimmer-active', 'show-subline');
+    overlay.classList.add('active');
+    overlay.setAttribute('aria-hidden', 'false');
+
+    const approxWidth = Math.max(180, 80 + (cleanName.length - 1) * 48);
+    const startX = 500 - (approxWidth / 2) - 35;
+    const endX = 500 + (approxWidth / 2) + 35;
+    const totalW = endX - startX;
+    const baselineY = 225;
+
+    const textStrokeLen = Math.max(1400, cleanName.length * 320);
+    strokeText.style.strokeDasharray = textStrokeLen;
+    strokeText.style.strokeDashoffset = textStrokeLen;
+
+    wipeRect.setAttribute('x', startX);
+    wipeRect.setAttribute('width', 0);
+
+    if (cursorEl) {
+        cursorEl.classList.add('active');
+        cursorEl.setAttribute('cx', startX);
+        cursorEl.setAttribute('cy', baselineY);
+    }
+
+    function easeInOutCubic(t) {
+        return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+    }
+
+    const duration = Math.min(2300, Math.max(1600, cleanName.length * 280));
+    let startTime = null;
+
+    function frameStep(timestamp) {
+        if (!startTime) startTime = timestamp;
+        const elapsed = timestamp - startTime;
+        const progress = Math.min(1, elapsed / duration);
+        const eased = easeInOutCubic(progress);
+
+        strokeText.style.strokeDashoffset = textStrokeLen * (1 - eased);
+        const currentW = totalW * eased;
+        wipeRect.setAttribute('width', currentW);
+
+        if (cursorEl) {
+            cursorEl.setAttribute('cx', startX + currentW);
+            const waveY = Math.sin(progress * cleanName.length * Math.PI) * 12;
+            cursorEl.setAttribute('cy', baselineY + waveY);
+        }
+
+        if (progress < 1) {
+            activeAppleAnim = requestAnimationFrame(frameStep);
+        } else {
+            strokeText.style.strokeDashoffset = 0;
+            wipeRect.setAttribute('width', totalW + 200);
+            if (cursorEl) cursorEl.classList.remove('active');
+
+            setTimeout(() => { overlay.classList.add('shimmer-active'); }, 80);
+            setTimeout(() => { overlay.classList.add('show-subline'); }, 260);
+            setTimeout(() => { overlay.classList.add('exit'); }, 1800);
+
+            setTimeout(() => {
+                if (redirectUrl) {
+                    window.location.href = redirectUrl;
+                } else {
+                    overlay.classList.remove('active', 'exit', 'shimmer-active', 'show-subline');
+                    overlay.setAttribute('aria-hidden', 'true');
+                }
+            }, 2350);
+        }
+    }
+
+    requestAnimationFrame(() => {
+        requestAnimationFrame((time) => {
+            frameStep(time);
+        });
+    });
+}
+</script>

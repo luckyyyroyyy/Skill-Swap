@@ -345,6 +345,7 @@ def google_callback():
             db.session.commit()
         session.permanent = True
         login_user(user, remember=True)
+        session["play_welcome_anim"] = user.username
         flash(f"Welcome back, {user.username}! Signed in with Google.", "success")
         return redirect(url_for("user.dashboard"))
 
@@ -359,6 +360,7 @@ def google_callback():
     db.session.commit()
     session.permanent = True
     login_user(user, remember=True)
+    session["play_welcome_anim"] = user.username
     logger.info(f"New user registered via Google OAuth: {user.username}")
     flash(f"Account created with Google! Welcome to SkillSwap, {user.username} 🎉", "success")
     return redirect(url_for("user.dashboard"))

@@ -1,6 +1,10 @@
 {% extends "base.html" %}
 {% block content %}
 
+{% if welcome_anim_name %}
+{% include "_welcome_overlay.html" %}
+{% endif %}
+
 <div class="space-y-10 animate-fade-up">
 
     <!-- =========================================================================
@@ -651,6 +655,12 @@ if (!window.matchMedia('(pointer: coarse)').matches && window.innerWidth > 768) 
         });
     });
 }
+
+{% if welcome_anim_name %}
+document.addEventListener('DOMContentLoaded', () => {
+    playAppleAnimation({{ welcome_anim_name|tojson }}, null);
+});
+{% endif %}
 </script>
 
 {% endblock %}
