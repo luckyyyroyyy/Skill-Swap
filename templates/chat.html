@@ -7,72 +7,72 @@
     <div class="flex items-center justify-between mb-6">
         <div class="flex items-center gap-4">
             <a href="{{ url_for('user.dashboard') }}"
-               class="w-10 h-10 glass-panel flex items-center justify-center hover:bg-slate-100 transition-colors text-lg text-slate-700 shadow-xs">
+               class="w-10 h-10 glass-panel flex items-center justify-center hover:bg-[#FFC400] transition-colors text-lg text-[#1C1C1C] font-900">
                 ←
             </a>
             <div>
-                <h2 class="text-xl font-700 text-slate-900">
-                    Chat with <span class="text-gradient">{{ other_user.username }}</span>
+                <h2 class="text-xl font-900 text-[#1C1C1C]">
+                    Chat with <span class="text-[#FF4F00]">{{ other_user.username }}</span>
                 </h2>
                 <div class="flex items-center gap-2 mt-0.5">
-                    <span class="w-2 h-2 bg-emerald-500 rounded-full animate-pulse shadow-xs"></span>
-                    <span class="text-[10px] text-slate-500 font-700 uppercase tracking-widest">Active Swap Session</span>
+                    <span class="w-2.5 h-2.5 bg-[#FF4F00] border border-[#1C1C1C] rounded-full animate-pulse"></span>
+                    <span class="text-[10px] text-[#1C1C1C] font-800 uppercase tracking-widest">Active Swap Session</span>
                 </div>
             </div>
         </div>
         <div class="flex items-center gap-2">
             <a href="{{ url_for('swap.workspace', swap_id=swap.id) }}"
-               class="btn-premium magnetic px-3 py-2 text-xs font-bold shadow-md flex items-center gap-1">
+               class="btn-premium magnetic px-3 py-2 text-xs font-800 flex items-center gap-1">
                <span>🚀</span>
                <span class="hidden sm:inline">Workspace & Video</span>
                <span class="sm:hidden">Workspace</span>
             </a>
             {% if swap.proposed_time %}
-            <a href="{{ google_calendar_link(swap, current_user) }}" target="_blank" class="px-2.5 py-2 rounded-xl bg-indigo-50 border border-indigo-200 text-indigo-700 text-xs font-bold hover:bg-indigo-100 shadow-xs hidden sm:flex items-center gap-1" title="Google Calendar">
+            <a href="{{ google_calendar_link(swap, current_user) }}" target="_blank" class="px-2.5 py-2 rounded-xl bg-[#FFC400] border-2 border-[#1C1C1C] text-[#1C1C1C] text-xs font-800 hover:bg-[#FF4F00] hover:text-[#FFFFFF] shadow-[0_2px_0_#1C1C1C] hidden sm:flex items-center gap-1" title="Google Calendar">
                📅 Cal
             </a>
-            <a href="{{ url_for('swap.export_calendar_ics', swap_id=swap.id) }}" class="px-2.5 py-2 rounded-xl bg-sky-50 border border-sky-200 text-sky-700 text-xs font-bold hover:bg-sky-100 shadow-xs hidden sm:flex items-center gap-1" title="Download .ICS">
+            <a href="{{ url_for('swap.export_calendar_ics', swap_id=swap.id) }}" class="px-2.5 py-2 rounded-xl bg-[#FFFFFF] border-2 border-[#1C1C1C] text-[#1C1C1C] text-xs font-800 hover:bg-[#FFC400] shadow-[0_2px_0_#1C1C1C] hidden sm:flex items-center gap-1" title="Download .ICS">
                📥 .ICS
             </a>
             {% endif %}
-            <div class="badge badge-cyan hidden md:flex">
+            <div class="badge badge-amber hidden md:flex">
                 ⭐ {{ "%.1f"|format(other_user.rating) }}
             </div>
         </div>
     </div>
 
     <!-- Chat Window -->
-    <div class="glass-card radial-glow rounded-3xl flex flex-col overflow-hidden border border-slate-200/90 bg-white/95 shadow-xl h-[calc(100dvh-220px)] sm:h-[72vh]">
+    <div class="glass-card radial-glow rounded-3xl flex flex-col overflow-hidden h-[calc(100dvh-220px)] sm:h-[72vh]">
 
         <!-- Messages -->
-        <div id="chat-box" class="flex-1 overflow-y-auto p-6 space-y-4">
+        <div id="chat-box" class="flex-1 overflow-y-auto p-6 space-y-4 bg-[#FFFFFF]">
             {% for message in messages %}
                 {% if message.sender_id == current_user.id %}
                     <!-- Self -->
                     <div class="flex justify-end">
                         <div class="max-w-[72%] space-y-1">
-                            <div class="chat-bubble-self px-5 py-3 text-sm leading-relaxed text-white
+                            <div class="chat-bubble-self px-5 py-3 text-sm leading-relaxed text-[#FFFFFF] font-600
                                         hover:scale-[1.01] transition-transform">
                                 {{ message.message }}
                             </div>
-                            <div class="text-[10px] text-right text-slate-500 px-2">You</div>
+                            <div class="text-[10px] text-right text-[#1C1C1C] font-700 px-2">You</div>
                         </div>
                     </div>
                 {% else %}
                     <!-- Other -->
                     <div class="flex justify-start gap-2.5">
-                        <div class="avatar shrink-0 mt-1 bg-slate-100 border border-slate-200 text-slate-800 font-bold">{{ other_user.username[0]|upper }}</div>
+                        <div class="avatar shrink-0 mt-1 font-800">{{ other_user.username[0]|upper }}</div>
                         <div class="max-w-[72%] space-y-1">
-                            <div class="chat-bubble-other px-5 py-3 text-sm leading-relaxed text-slate-800
+                            <div class="chat-bubble-other px-5 py-3 text-sm leading-relaxed text-[#1C1C1C] font-600
                                         hover:scale-[1.01] transition-transform">
                                 {{ message.message }}
                             </div>
-                            <div class="text-[10px] text-slate-500 px-2 font-medium">{{ other_user.username }}</div>
+                            <div class="text-[10px] text-[#1C1C1C] px-2 font-700">{{ other_user.username }}</div>
                         </div>
                     </div>
                 {% endif %}
             {% else %}
-                <div class="flex items-center justify-center h-full text-slate-500 text-sm italic">
+                <div class="flex items-center justify-center h-full text-[#1C1C1C] opacity-75 text-sm italic font-600">
                     Start your skill exchange conversation! 👋
                 </div>
             {% endfor %}
@@ -99,14 +99,12 @@
     chatBox.scrollTop = chatBox.scrollHeight;
     const chatForm = document.getElementById('chat-form');
     const msgInput = document.querySelector('input[name="content"]');
-    
+
     if (window.socket) {
-        // Join the specific swap room
         window.socket.emit('join_chat_room', { swap_id: {{ swap.id }} });
 
-        // Listen for incoming messages
         window.socket.on('new_room_message', (data) => {
-            const placeholder = chatBox.querySelector('.italic.text-slate-500');
+            const placeholder = chatBox.querySelector('.italic');
             if(placeholder) placeholder.parentElement.remove();
 
             const isSelf = data.sender_id == {{ current_user.id }};
@@ -116,10 +114,10 @@
                 msgDiv.className = 'flex justify-end';
                 msgDiv.innerHTML = `
                     <div class="max-w-[72%] space-y-1">
-                        <div class="chat-bubble-self px-5 py-3 text-sm leading-relaxed text-white hover:scale-[1.01] transition-transform">
+                        <div class="chat-bubble-self px-5 py-3 text-sm leading-relaxed text-[#FFFFFF] font-600 hover:scale-[1.01] transition-transform">
                             ${data.message}
                         </div>
-                        <div class="text-[10px] text-right text-slate-500 px-2">You</div>
+                        <div class="text-[10px] text-right text-[#1C1C1C] font-700 px-2">You</div>
                     </div>
                 `;
             } else {
@@ -127,10 +125,10 @@
                 msgDiv.innerHTML = `
                     <div class="avatar shrink-0 mt-1">${data.avatar}</div>
                     <div class="max-w-[72%] space-y-1">
-                        <div class="chat-bubble-other px-5 py-3 text-sm leading-relaxed text-slate-200 hover:scale-[1.01] transition-transform">
+                        <div class="chat-bubble-other px-5 py-3 text-sm leading-relaxed text-[#1C1C1C] font-600 hover:scale-[1.01] transition-transform">
                             ${data.message}
                         </div>
-                        <div class="text-[10px] text-slate-500 px-2">${data.sender_name}</div>
+                        <div class="text-[10px] text-[#1C1C1C] font-700 px-2">${data.sender_name}</div>
                     </div>
                 `;
             }
@@ -138,7 +136,6 @@
             chatBox.scrollTop = chatBox.scrollHeight;
         });
 
-        // Intercept form submission
         chatForm.addEventListener('submit', (e) => {
             e.preventDefault();
             const content = msgInput.value.trim();
@@ -152,7 +149,6 @@
             }
         });
     } else {
-        // Fallback for non-websocket browsers
         chatForm.addEventListener('submit', () => {
             setTimeout(() => chatBox.scrollTop = chatBox.scrollHeight, 80);
         });

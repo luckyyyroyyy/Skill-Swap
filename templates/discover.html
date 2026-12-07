@@ -5,24 +5,24 @@
 
     <!-- Header -->
     <div class="text-center space-y-2 mb-10">
-        <div class="inline-block px-3 py-1 bg-indigo-50 border border-indigo-200 rounded-full text-xs font-800 text-indigo-700 tracking-wider uppercase mb-2 shadow-xs">
+        <div class="inline-block px-3 py-1 bg-[#FFC400] border-2 border-[#1C1C1C] rounded-full text-xs font-800 text-[#1C1C1C] tracking-wider uppercase mb-2 shadow-[0_2px_0_#1C1C1C]">
             AI Matchmaking
         </div>
-        <h1 class="text-4xl md:text-5xl font-900 text-slate-900">
-            Discover <span class="text-gradient">Matches</span>
+        <h1 class="text-4xl md:text-5xl font-900 text-[#1C1C1C]">
+            Discover <span class="text-[#FF4F00]">Matches</span>
         </h1>
-        <p class="text-slate-600 font-500">Our semantic matching engine found {{ matches|length }} potential partners for you.</p>
+        <p class="text-[#1C1C1C] font-600">Our semantic matching engine found {{ matches|length }} potential partners for you.</p>
     </div>
 
     <!-- Filter Bar -->
     <div class="flex flex-wrap items-center justify-center gap-2 mb-10">
-        <a href="{{ url_for('user.discover') }}" 
-           class="px-4 py-1.5 rounded-full text-xs font-700 transition-all {% if not current_category %}bg-gradient-premium text-white shadow-md shadow-cyan-500/20{% else %}bg-white border border-slate-200 text-slate-600 hover:bg-slate-100 hover:text-slate-900 shadow-xs{% endif %}">
+        <a href="{{ url_for('user.discover') }}"
+           class="px-4 py-1.5 rounded-full text-xs font-800 border-2 border-[#1C1C1C] transition-all {% if not current_category %}bg-[#FF4F00] text-[#FFFFFF] shadow-[0_3px_0_#1C1C1C]{% else %}bg-[#FFFFFF] text-[#1C1C1C] hover:bg-[#FFC400]{% endif %}">
             All Needs
         </a>
         {% for cat in ['Programming', 'Design', 'Business', 'Languages', 'Music', 'Fitness', 'Lifestyle', 'Other'] %}
         <a href="{{ url_for('user.discover', category=cat) }}"
-           class="px-4 py-1.5 rounded-full text-xs font-700 transition-all {% if current_category == cat %}bg-gradient-premium text-white shadow-md shadow-cyan-500/20{% else %}bg-white border border-slate-200 text-slate-600 hover:bg-slate-100 hover:text-slate-900 shadow-xs{% endif %}">
+           class="px-4 py-1.5 rounded-full text-xs font-800 border-2 border-[#1C1C1C] transition-all {% if current_category == cat %}bg-[#FF4F00] text-[#FFFFFF] shadow-[0_3px_0_#1C1C1C]{% else %}bg-[#FFFFFF] text-[#1C1C1C] hover:bg-[#FFC400]{% endif %}">
             {{ cat }}
         </a>
         {% endfor %}
@@ -33,85 +33,79 @@
         {% if matches %}
             {% for user, score in matches %}
             <div class="match-card absolute inset-0 transition-all duration-500 ease-[cubic-bezier(0.25,1,0.5,1)] origin-bottom {% if loop.index0 != 0 %}opacity-0 scale-95 pointer-events-none translate-y-8{% else %}z-10{% endif %}" data-index="{{ loop.index0 }}">
-                <div class="glass-card radial-glow p-5 sm:p-8 md:p-12 rounded-[2rem] h-full flex flex-col shadow-xl relative overflow-hidden card-shine border border-slate-200/90 bg-white/95">
-                    
+                <div class="glass-card radial-glow p-5 sm:p-8 md:p-12 rounded-[2rem] h-full flex flex-col relative overflow-hidden card-shine">
+
                     <!-- Top Info (Avatar + Score) -->
                     <div class="flex items-center justify-between mb-6 sm:mb-8 relative z-10">
                         <div class="flex items-center gap-3 sm:gap-4 group">
-                            <div class="w-14 h-14 sm:w-20 sm:h-20 rounded-2xl bg-gradient-premium flex items-center justify-center text-xl sm:text-3xl font-900 shadow-xl ring-2 sm:ring-4 ring-cyan-500/20 group-hover:scale-110 transition-transform text-white shrink-0">
+                            <div class="w-14 h-14 sm:w-20 sm:h-20 rounded-2xl bg-[#FF4F00] border-2 border-[#1C1C1C] flex items-center justify-center text-xl sm:text-3xl font-900 shadow-[0_4px_0_#1C1C1C] group-hover:scale-105 transition-transform text-[#FFFFFF] shrink-0">
                                 {{ user.username[0]|upper }}
                             </div>
                             <div class="min-w-0">
-                                <a href="{{ url_for('user.profile', username=user.username) }}" target="_blank" class="text-lg sm:text-2xl font-800 text-slate-900 hover:text-cyan-600 transition-colors block truncate">
+                                <a href="{{ url_for('user.profile', username=user.username) }}" target="_blank" class="text-lg sm:text-2xl font-900 text-[#1C1C1C] hover:text-[#FF4F00] transition-colors block truncate">
                                     {{ user.username }}
                                 </a>
-                                <div class="text-xs sm:text-sm font-700 text-amber-600 mt-0.5 sm:mt-1 flex items-center gap-1">
-                                    ⭐ {{ "%.1f"|format(user.rating) }} <span class="text-slate-500 font-500">({{ user.total_reviews }})</span>
+                                <div class="text-xs sm:text-sm font-800 text-[#FF4F00] mt-0.5 sm:mt-1 flex items-center gap-1">
+                                    ⭐ {{ "%.1f"|format(user.rating) }} <span class="text-[#1C1C1C] font-600">({{ user.total_reviews }})</span>
                                 </div>
                             </div>
                         </div>
 
                         <div class="text-right shrink-0">
-                            <div class="relative inline-flex items-center justify-center w-14 h-14 sm:w-20 sm:h-20 bg-slate-50 rounded-full border border-slate-200 shadow-inner">
-                                <div class="text-base sm:text-2xl font-900 text-gradient">{{ score }}%</div>
+                            <div class="relative inline-flex items-center justify-center w-14 h-14 sm:w-20 sm:h-20 bg-[#FFC400] rounded-full border-2 border-[#1C1C1C] shadow-[0_3px_0_#1C1C1C]">
+                                <div class="text-base sm:text-2xl font-900 text-[#1C1C1C]">{{ score }}%</div>
                                 <svg class="absolute inset-0 w-full h-full -rotate-90 pointer-events-none" viewBox="0 0 100 100">
-                                    <circle cx="50" cy="50" r="46" fill="none" stroke="rgba(226,232,240,0.8)" stroke-width="8"></circle>
-                                    <circle cx="50" cy="50" r="46" fill="none" stroke="url(#scoreGrad)" stroke-width="8" stroke-dasharray="289" stroke-dashoffset="{{ 289 - (289 * score / 100) }}" stroke-linecap="round"></circle>
-                                    <defs>
-                                        <linearGradient id="scoreGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                                            <stop offset="0%" stop-color="#0284c7"></stop>
-                                            <stop offset="100%" stop-color="#6366f1"></stop>
-                                        </linearGradient>
-                                    </defs>
+                                    <circle cx="50" cy="50" r="46" fill="none" stroke="#FFFFFF" stroke-width="6"></circle>
+                                    <circle cx="50" cy="50" r="46" fill="none" stroke="#FF4F00" stroke-width="7" stroke-dasharray="289" stroke-dashoffset="{{ 289 - (289 * score / 100) }}" stroke-linecap="round"></circle>
                                 </svg>
                             </div>
-                            <div class="text-[9px] sm:text-[10px] text-slate-500 uppercase tracking-widest font-700 mt-1 sm:mt-2 text-center">Match</div>
+                            <div class="text-[9px] sm:text-[10px] text-[#1C1C1C] uppercase tracking-widest font-800 mt-1 sm:mt-2 text-center">Match</div>
                         </div>
                     </div>
 
                     <!-- Skills Grid -->
                     <div class="grid md:grid-cols-2 gap-6 flex-1 relative z-10">
                         <div class="space-y-4">
-                            <div class="text-xs font-800 text-slate-600 uppercase tracking-wider flex items-center gap-2">
-                                <span class="w-1.5 h-1.5 bg-cyan-500 rounded-full shadow-xs"></span> They Offer
+                            <div class="text-xs font-800 text-[#FF4F00] uppercase tracking-wider flex items-center gap-2">
+                                <span class="w-2 h-2 bg-[#FF4F00] border border-[#1C1C1C] rounded-full"></span> They Offer
                             </div>
                             <div class="flex flex-wrap gap-2">
                                 {% for s in user.skills if s.type == "offer" %}
-                                    <span class="skill-chip skill-chip-offer shadow-sm">{{ s.name }} <span class="opacity-70 text-[10px] uppercase ml-1 block font-semibold">{{ s.proficiency_level }}</span></span>
+                                    <span class="skill-chip skill-chip-offer">{{ s.name }} <span class="opacity-90 text-[10px] uppercase ml-1 block font-800">{{ s.proficiency_level }}</span></span>
                                 {% else %}
-                                    <span class="text-sm text-slate-500 italic">No offers listed</span>
+                                    <span class="text-sm text-[#1C1C1C] opacity-75 italic">No offers listed</span>
                                 {% endfor %}
                             </div>
                         </div>
                         <div class="space-y-4">
-                            <div class="text-xs font-800 text-slate-600 uppercase tracking-wider flex items-center gap-2">
-                                <span class="w-1.5 h-1.5 bg-pink-500 rounded-full shadow-xs"></span> They Need
+                            <div class="text-xs font-800 text-[#1C1C1C] uppercase tracking-wider flex items-center gap-2">
+                                <span class="w-2 h-2 bg-[#FFC400] border border-[#1C1C1C] rounded-full"></span> They Need
                             </div>
                             <div class="flex flex-wrap gap-2">
                                 {% for s in user.skills if s.type == "want" %}
-                                    <span class="skill-chip skill-chip-want shadow-sm">{{ s.name }}</span>
+                                    <span class="skill-chip skill-chip-want">{{ s.name }}</span>
                                 {% else %}
-                                    <span class="text-sm text-slate-500 italic">No needs listed</span>
+                                    <span class="text-sm text-[#1C1C1C] opacity-75 italic">No needs listed</span>
                                 {% endfor %}
                             </div>
                         </div>
                     </div>
 
                     <!-- Actions -->
-                    <div class="mt-8 pt-8 border-t border-slate-200/80 flex items-center gap-4 relative z-10">
-                        <button type="button" class="btn-skip w-14 h-14 rounded-2xl flex items-center justify-center bg-slate-100 text-slate-600 hover:bg-slate-200 hover:text-slate-900 border border-slate-200 transition-all font-800 text-xl shrink-0 shadow-xs" onclick="nextCard()">
+                    <div class="mt-8 pt-8 border-t-2 border-[#1C1C1C] flex items-center gap-4 relative z-10">
+                        <button type="button" class="btn-skip w-14 h-14 rounded-2xl flex items-center justify-center bg-[#FFFFFF] text-[#1C1C1C] hover:bg-[#1C1C1C] hover:text-[#FFFFFF] border-2 border-[#1C1C1C] shadow-[0_3px_0_#1C1C1C] transition-all font-900 text-xl shrink-0" onclick="nextCard()">
                             ✕
                         </button>
                         <form method="POST" action="{{ url_for('swap.send_swap', user_id=user.id) }}" class="flex-1">
                             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                            <button type="submit" class="w-full btn-premium py-4 text-base tracking-wide flex items-center justify-center gap-2 shadow-md">
+                            <button type="submit" class="w-full btn-premium py-4 text-base tracking-wide flex items-center justify-center gap-2">
                                 Send Swap Request <span class="text-xl">🤝</span>
                             </button>
                         </form>
                     </div>
 
                     <!-- Watermark background -->
-                    <div class="absolute -bottom-16 -right-16 text-9xl opacity-[0.03] font-900 pointer-events-none select-none text-slate-900">
+                    <div class="absolute -bottom-16 -right-16 text-9xl opacity-[0.06] font-900 pointer-events-none select-none text-[#FF4F00]">
                         {{ user.username[0]|upper }}
                     </div>
                 </div>
@@ -119,26 +113,26 @@
             {% endfor %}
 
             <!-- End of Stack State -->
-            <div id="end-state" class="absolute inset-0 flex flex-col items-center justify-center glass-card rounded-[2rem] border border-slate-200/90 bg-white/95 shadow-xl space-y-6 opacity-0 scale-95 pointer-events-none transition-all duration-500 z-0">
+            <div id="end-state" class="absolute inset-0 flex flex-col items-center justify-center glass-card rounded-[2rem] space-y-6 opacity-0 scale-95 pointer-events-none transition-all duration-500 z-0">
                 <div class="text-6xl animate-bounce">🔍</div>
                 <div class="text-center space-y-2">
-                    <h3 class="text-2xl font-800 text-slate-900">That's everyone!</h3>
-                    <p class="text-sm text-slate-500 font-500">You've reviewed all recommended matches.</p>
+                    <h3 class="text-2xl font-900 text-[#1C1C1C]">That's everyone!</h3>
+                    <p class="text-sm text-[#1C1C1C] opacity-75 font-600">You've reviewed all recommended matches.</p>
                 </div>
                 <div class="flex gap-4">
-                    <button onclick="resetStack()" class="px-6 py-2.5 rounded-xl bg-slate-100 border border-slate-200 hover:bg-slate-200 text-slate-800 text-sm font-700 transition-all shadow-xs">Start Over</button>
-                    <a href="{{ url_for('user.dashboard') }}" class="px-6 py-2.5 rounded-xl bg-cyan-50 text-cyan-800 border border-cyan-200 hover:bg-cyan-100 text-sm font-700 transition-all shadow-xs">Back to Dashboard</a>
+                    <button onclick="resetStack()" class="btn-outline px-6 py-2.5 text-sm font-800">Start Over</button>
+                    <a href="{{ url_for('user.dashboard') }}" class="btn-warm px-6 py-2.5 text-sm font-800">Back to Dashboard</a>
                 </div>
             </div>
 
         {% else %}
-            <div class="flex flex-col items-center justify-center glass-card rounded-[2rem] border border-slate-200/90 bg-white/95 shadow-xl min-h-[400px] space-y-6">
-                <div class="text-5xl opacity-60">🧭</div>
+            <div class="flex flex-col items-center justify-center glass-card rounded-[2rem] min-h-[400px] space-y-6">
+                <div class="text-5xl">🧭</div>
                 <div class="text-center space-y-2 max-w-md">
-                    <h3 class="text-xl font-800 text-slate-900">No Matches Found</h3>
-                    <p class="text-sm text-slate-500">Try expanding your skill offerings or changing the category filter to discover more users.</p>
+                    <h3 class="text-xl font-900 text-[#1C1C1C]">No Matches Found</h3>
+                    <p class="text-sm text-[#1C1C1C] opacity-75 font-500">Try expanding your skill offerings or changing the category filter to discover more users.</p>
                 </div>
-                <a href="{{ url_for('user.dashboard') }}" class="btn-premium py-2 px-6 text-sm shadow-md">Update Skills</a>
+                <a href="{{ url_for('user.dashboard') }}" class="btn-premium py-2 px-6 text-sm">Update Skills</a>
             </div>
         {% endif %}
     </div>
@@ -153,20 +147,17 @@
     function nextCard() {
         if (currentIndex >= cards.length) return;
 
-        // Slide current card out
         const currentCard = cards[currentIndex];
         currentCard.classList.remove('z-10');
         currentCard.classList.add('opacity-0', '-translate-x-full', '-rotate-6');
-        
+
         currentIndex++;
 
-        // Bring next card in
         if (currentIndex < cards.length) {
             const nextMatch = cards[currentIndex];
             nextMatch.classList.remove('opacity-0', 'scale-95', 'translate-y-8', 'pointer-events-none');
             nextMatch.classList.add('z-10');
         } else {
-            // Show end state
             if(endState) {
                 endState.classList.remove('opacity-0', 'scale-95', 'pointer-events-none', 'z-0');
                 endState.classList.add('opacity-100', 'scale-100', 'z-10');
@@ -184,7 +175,7 @@
                 card.classList.add('opacity-0', 'scale-95', 'translate-y-8', 'pointer-events-none');
             }
         });
-        
+
         if(endState) {
             endState.classList.add('opacity-0', 'scale-95', 'pointer-events-none', 'z-0');
             endState.classList.remove('opacity-100', 'scale-100', 'z-10');

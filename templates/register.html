@@ -4,19 +4,19 @@
 <section class="flex justify-center items-center min-h-[70vh]">
     <div class="w-full max-w-md animate-scale-in">
         <div class="glass-card radial-glow p-6 sm:p-10 rounded-3xl space-y-6 card-shine"
-             style="box-shadow: var(--shadow-lg), var(--shadow-indigo);">
+             style="box-shadow: var(--shadow-lg);">
 
             <!-- Header -->
             <div class="text-center space-y-2">
-                <div class="text-4xl mb-2">✨</div>
-                <h1 class="text-3xl font-800">Join SkillSwap Pro</h1>
-                <p class="text-slate-400 text-sm">Create your account and start swapping skills today</p>
+                <div class="w-14 h-14 mx-auto rounded-2xl bg-[#FF4F00] border-2 border-[#1C1C1C] flex items-center justify-center text-3xl mb-2 shadow-[0_3px_0_#1C1C1C]">✨</div>
+                <h1 class="text-3xl font-900 text-[#1C1C1C]">Join SkillSwap Pro</h1>
+                <p class="text-[#1C1C1C] opacity-75 text-sm font-500">Create your account and start swapping skills today</p>
             </div>
 
             <form method="POST" class="space-y-4" id="registerForm">
                 {{ form.csrf_token }}
 
-                <div id="register-errors" class="hidden text-sm text-red-400 bg-red-400/10 p-3 rounded-lg border border-red-400/20"></div>
+                <div id="register-errors" class="hidden text-sm text-[#FFFFFF] bg-[#FF4F00] p-3 rounded-lg border-2 border-[#1C1C1C] font-700"></div>
 
                 {% for field_name, field_type, label, placeholder in [
                     ('username', 'text', 'Username', 'Choose a unique username'),
@@ -25,20 +25,20 @@
                     ('confirm_password', 'password', 'Confirm Password', '••••••••')
                 ] %}
                 <div class="space-y-1">
-                    <label class="text-xs font-700 text-slate-400 uppercase tracking-wider">{{ label }}</label>
+                    <label class="text-xs font-800 text-[#1C1C1C] uppercase tracking-wider">{{ label }}</label>
                     <div class="relative">
                         <input type="{{ field_type }}" id="{{ field_name }}" name="{{ field_name }}" required
                                placeholder="{{ placeholder }}"
                                class="form-input w-full {% if field_type == 'password' %}pr-10{% endif %}">
                         {% if field_type == 'password' %}
-                        <button type="button" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white" onclick="togglePassword('{{ field_name }}', this)">
+                        <button type="button" class="absolute right-3 top-1/2 -translate-y-1/2 text-[#1C1C1C] hover:text-[#FF4F00]" onclick="togglePassword('{{ field_name }}', this)">
                             👁️
                         </button>
                         {% endif %}
                     </div>
                     {% set field = form[field_name] %}
                     {% for err in field.errors %}
-                        <p class="text-xs text-red-400 mt-1">⚠ {{ err }}</p>
+                        <p class="text-xs text-[#FF4F00] font-700 mt-1">⚠ {{ err }}</p>
                     {% endfor %}
                 </div>
                 {% endfor %}
@@ -50,9 +50,9 @@
 
             <div class="divider"></div>
 
-            <p class="text-center text-sm text-slate-400">
+            <p class="text-center text-sm text-[#1C1C1C] font-500">
                 Already have an account?
-                <a href="{{ url_for('auth.login') }}" class="text-cyan-400 hover:text-cyan-300 font-600 transition-colors ml-1">
+                <a href="{{ url_for('auth.login') }}" class="text-[#FF4F00] hover:underline font-800 transition-colors ml-1">
                     Sign In →
                 </a>
             </p>

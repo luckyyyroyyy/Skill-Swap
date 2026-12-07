@@ -7,8 +7,8 @@
         <!-- Header -->
         <div class="space-y-1 mb-8">
             <div class="section-label">Account</div>
-            <h1 class="text-2xl sm:text-3xl font-800 mt-2">Edit Profile</h1>
-            <p class="text-slate-400 text-sm">Update your bio and profile picture</p>
+            <h1 class="text-2xl sm:text-3xl font-900 text-[#1C1C1C] mt-2">Edit Profile</h1>
+            <p class="text-[#1C1C1C] opacity-75 text-sm font-500">Update your bio and profile picture</p>
         </div>
 
         <form method="POST" enctype="multipart/form-data" class="space-y-5">
@@ -16,7 +16,7 @@
 
             <!-- Bio -->
             <div class="space-y-1.5">
-                <label class="text-xs font-700 text-slate-400 uppercase tracking-wider">Bio</label>
+                <label class="text-xs font-800 text-[#1C1C1C] uppercase tracking-wider">Bio</label>
                 <textarea name="bio" rows="5"
                           class="form-input resize-none"
                           placeholder="Tell others about your expertise and learning goals…">{{ current_user.bio or '' }}</textarea>
@@ -24,34 +24,36 @@
 
             <!-- Timezone -->
             <div class="space-y-1.5">
-                <label class="text-xs font-700 text-slate-400 uppercase tracking-wider">Timezone</label>
+                <label class="text-xs font-800 text-[#1C1C1C] uppercase tracking-wider">Timezone</label>
                 {{ form.timezone(class="form-input") }}
-            </div>            <!-- Profile Picture -->
+            </div>
+
+            <!-- Profile Picture -->
             <div class="space-y-2">
-                <label class="text-xs font-700 text-slate-600 uppercase tracking-wider">Profile Picture</label>
+                <label class="text-xs font-800 text-[#1C1C1C] uppercase tracking-wider">Profile Picture</label>
                 <label id="upload-label" class="flex flex-col items-center justify-center gap-3 w-full p-8 text-center cursor-pointer
-                              border-2 border-dashed border-slate-300 rounded-2xl
-                              hover:border-indigo-500 hover:bg-indigo-50/50 transition-all group bg-white shadow-xs">
+                              border-2 border-dashed border-[#1C1C1C] rounded-2xl
+                              hover:border-[#FF4F00] hover:bg-[#FFC400] transition-all group bg-[#FFFFFF] shadow-[0_3px_0_#1C1C1C]">
                     <span class="text-3xl group-hover:scale-110 transition-transform">📸</span>
                     <div class="space-y-0.5">
-                        <div id="upload-text" class="text-sm font-600 text-slate-700">Click to upload image</div>
-                        <div class="text-xs text-slate-500">JPEG or PNG, max 2MB</div>
+                        <div id="upload-text" class="text-sm font-700 text-[#1C1C1C]">Click to upload image</div>
+                        <div class="text-xs text-[#1C1C1C] opacity-75">JPEG or PNG, max 2MB</div>
                     </div>
                     <input type="file" id="image-input" class="hidden" accept=".jpg,.jpeg,.png">
                 </label>
 
                 <!-- Cropper Preview (hidden by default) -->
                 <div id="cropper-container" class="hidden space-y-4">
-                    <div class="glass-panel rounded-2xl p-4 overflow-hidden border border-slate-200 bg-slate-50" style="max-height: 350px;">
+                    <div class="glass-panel rounded-2xl p-4 overflow-hidden bg-[#FFFFFF]" style="max-height: 350px;">
                         <img id="cropper-image" src="" alt="Preview" style="max-width: 100%; display: block;">
                     </div>
                     <div class="flex gap-2">
                         <button type="button" id="crop-btn"
-                                class="btn-premium flex-1 py-2.5 text-sm text-center shadow-md">
+                                class="btn-premium flex-1 py-2.5 text-sm text-center">
                             ✂️ Crop & Use
                         </button>
                         <button type="button" id="cancel-crop-btn"
-                                class="flex-1 py-2.5 text-sm text-center rounded-xl font-700 text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-200 transition-all shadow-xs">
+                                class="btn-outline flex-1 py-2.5 text-sm text-center">
                             Cancel
                         </button>
                     </div>
@@ -61,134 +63,134 @@
             </div>
 
             <!-- Social Links -->
-            <div class="space-y-3 pt-4 border-t border-slate-200/80">
-                <h3 class="text-sm font-800 text-slate-900">Social & Links</h3>
+            <div class="space-y-3 pt-4 border-t-2 border-[#1C1C1C]">
+                <h3 class="text-sm font-900 text-[#1C1C1C]">Social & Links</h3>
                 <div class="space-y-1.5">
-                    <label class="text-xs font-700 text-slate-600 uppercase tracking-wider">GitHub Username</label>
+                    <label class="text-xs font-800 text-[#1C1C1C] uppercase tracking-wider">GitHub Username</label>
                     <div class="flex">
-                        <span class="inline-flex items-center px-3 rounded-l-xl border border-r-0 border-slate-200 bg-slate-100 text-slate-600 text-sm">github.com/</span>
+                        <span class="inline-flex items-center px-3 rounded-l-xl border-2 border-r-0 border-[#1C1C1C] bg-[#FFC400] text-[#1C1C1C] font-700 text-sm">github.com/</span>
                         {{ form.github_username(class="form-input rounded-l-none", placeholder="username") }}
                     </div>
                 </div>
                 <div class="space-y-1.5">
-                    <label class="text-xs font-700 text-slate-600 uppercase tracking-wider">LinkedIn URL</label>
+                    <label class="text-xs font-800 text-[#1C1C1C] uppercase tracking-wider">LinkedIn URL</label>
                     {{ form.linkedin_url(class="form-input", placeholder="https://linkedin.com/in/...") }}
                 </div>
                 <div class="space-y-1.5">
-                    <label class="text-xs font-700 text-slate-600 uppercase tracking-wider">Portfolio URL</label>
+                    <label class="text-xs font-800 text-[#1C1C1C] uppercase tracking-wider">Portfolio URL</label>
                     {{ form.portfolio_url(class="form-input", placeholder="https://yourwebsite.com") }}
                 </div>
             </div>
 
-            <button type="submit" class="btn-premium w-full py-3.5 shadow-md">
+            <button type="submit" class="btn-premium w-full py-3.5">
                 Save Changes ✓
             </button>
         </form>
 
         <!-- My Availability Section -->
-        <div class="mt-8 pt-6 border-t border-slate-200/80 space-y-4">
+        <div class="mt-8 pt-6 border-t-2 border-[#1C1C1C] space-y-4">
             <div>
-                <h3 class="text-xl font-800 text-slate-900">My Availability</h3>
-                <p class="text-xs text-slate-500 mt-1">Set your weekly recurring free time. We'll automatically handle timezone conversions for others!</p>
+                <h3 class="text-xl font-900 text-[#1C1C1C]">My Availability</h3>
+                <p class="text-xs text-[#1C1C1C] opacity-75 mt-1 font-500">Set your weekly recurring free time. We'll automatically handle timezone conversions for others!</p>
             </div>
-            
+
             <div class="space-y-3">
                 {% for slot in current_user.availability %}
-                    <div class="flex items-center justify-between bg-slate-50 p-3 rounded-xl border border-slate-200 shadow-xs">
-                        <div class="text-sm font-600">
+                    <div class="flex items-center justify-between bg-[#FFC400] p-3 rounded-xl border-2 border-[#1C1C1C] shadow-[0_2px_0_#1C1C1C]">
+                        <div class="text-sm font-700">
                             {% set days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"] %}
-                            <span class="text-indigo-700 font-bold">{{ days[slot.day_of_week] }}</span>
-                            <span class="text-slate-600 ml-2 font-normal">{{ slot.start_time.strftime('%H:%M') }} - {{ slot.end_time.strftime('%H:%M') }}</span>
+                            <span class="text-[#1C1C1C] font-900">{{ days[slot.day_of_week] }}</span>
+                            <span class="text-[#1C1C1C] ml-2 font-600">{{ slot.start_time.strftime('%H:%M') }} - {{ slot.end_time.strftime('%H:%M') }}</span>
                         </div>
                         <form method="POST" action="{{ url_for('user.remove_availability', slot_id=slot.id) }}" class="inline">
                             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                            <button type="submit" class="text-red-600 hover:text-red-700 text-xs px-2.5 py-1 rounded-lg bg-red-50 hover:bg-red-100 border border-red-200 transition-all font-semibold">Remove</button>
+                            <button type="submit" class="text-[#FFFFFF] bg-[#1C1C1C] hover:bg-[#FF4F00] text-xs px-2.5 py-1 rounded-lg border border-[#1C1C1C] transition-all font-700">Remove</button>
                         </form>
                     </div>
                 {% else %}
-                    <div class="text-sm text-slate-500 italic">No availability slots added yet.</div>
+                    <div class="text-sm text-[#1C1C1C] opacity-75 italic">No availability slots added yet.</div>
                 {% endfor %}
             </div>
 
-            <form method="POST" action="{{ url_for('user.add_availability') }}" class="mt-4 p-4 bg-slate-50 rounded-2xl border border-slate-200 space-y-4 shadow-xs">
+            <form method="POST" action="{{ url_for('user.add_availability') }}" class="mt-4 p-4 bg-[#FFFFFF] rounded-2xl border-2 border-[#1C1C1C] space-y-4">
                 {{ availability_form.csrf_token }}
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <div class="space-y-1">
-                        <label class="text-xs font-700 text-slate-600 uppercase tracking-wider">Day</label>
+                        <label class="text-xs font-800 text-[#1C1C1C] uppercase tracking-wider">Day</label>
                         {{ availability_form.day_of_week(class="form-input py-2") }}
                     </div>
                     <div class="space-y-1">
-                        <label class="text-xs font-700 text-slate-600 uppercase tracking-wider">From</label>
+                        <label class="text-xs font-800 text-[#1C1C1C] uppercase tracking-wider">From</label>
                         {{ availability_form.start_time(class="form-input py-2", type="time") }}
                     </div>
                     <div class="space-y-1">
-                        <label class="text-xs font-700 text-slate-600 uppercase tracking-wider">To</label>
+                        <label class="text-xs font-800 text-[#1C1C1C] uppercase tracking-wider">To</label>
                         {{ availability_form.end_time(class="form-input py-2", type="time") }}
                     </div>
                 </div>
-                <button type="submit" class="btn-premium w-full py-2 text-sm shadow-sm">Add Slot +</button>
+                <button type="submit" class="btn-warm w-full py-2 text-sm">Add Slot +</button>
             </form>
         </div>
 
         <!-- Portfolio Projects Section -->
-        <div class="mt-8 pt-6 border-t border-slate-200/80 space-y-4">
+        <div class="mt-8 pt-6 border-t-2 border-[#1C1C1C] space-y-4">
             <div>
-                <h3 class="text-xl font-800 text-slate-900">Portfolio Projects</h3>
-                <p class="text-xs text-slate-500 mt-1">Showcase your best work to build trust with potential swap partners.</p>
+                <h3 class="text-xl font-900 text-[#1C1C1C]">Portfolio Projects</h3>
+                <p class="text-xs text-[#1C1C1C] opacity-75 mt-1 font-500">Showcase your best work to build trust with potential swap partners.</p>
             </div>
-            
+
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {% for p in current_user.portfolio_projects %}
-                    <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 relative group overflow-hidden shadow-xs">
+                    <div class="bg-[#FFFFFF] p-3 rounded-xl border-2 border-[#1C1C1C] relative group overflow-hidden shadow-[0_3px_0_#1C1C1C]">
                         {% if p.image_url %}
-                            <div class="w-full h-24 rounded-lg bg-cover bg-center mb-2" style="background-image: url('{{ url_for('static', filename='portfolio_pics/' ~ p.image_url) }}')"></div>
+                            <div class="w-full h-24 rounded-lg bg-cover bg-center mb-2 border border-[#1C1C1C]" style="background-image: url('{{ url_for('static', filename='portfolio_pics/' ~ p.image_url) }}')"></div>
                         {% endif %}
-                        <div class="text-sm font-700 truncate text-slate-900">{{ p.title }}</div>
+                        <div class="text-sm font-800 truncate text-[#1C1C1C]">{{ p.title }}</div>
                         <form method="POST" action="{{ url_for('user.remove_portfolio_project', project_id=p.id) }}" class="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity">
                             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                            <button type="submit" class="w-6 h-6 rounded-md bg-red-500 text-white flex items-center justify-center text-xs hover:bg-red-600 shadow-sm">✕</button>
+                            <button type="submit" class="w-6 h-6 rounded-md bg-[#FF4F00] border border-[#1C1C1C] text-[#FFFFFF] flex items-center justify-center text-xs hover:bg-[#1C1C1C] shadow-sm font-800">✕</button>
                         </form>
                     </div>
                 {% else %}
-                    <div class="col-span-2 text-sm text-slate-500 italic">No projects uploaded yet.</div>
+                    <div class="col-span-2 text-sm text-[#1C1C1C] opacity-75 italic">No projects uploaded yet.</div>
                 {% endfor %}
             </div>
 
-            <form method="POST" action="{{ url_for('user.add_portfolio_project') }}" enctype="multipart/form-data" class="mt-4 p-4 bg-slate-50 rounded-2xl border border-slate-200 space-y-4 shadow-xs">
+            <form method="POST" action="{{ url_for('user.add_portfolio_project') }}" enctype="multipart/form-data" class="mt-4 p-4 bg-[#FFFFFF] rounded-2xl border-2 border-[#1C1C1C] space-y-4">
                 {{ portfolio_form.csrf_token }}
                 <div class="space-y-1">
-                    <label class="text-xs font-700 text-slate-600 uppercase tracking-wider">Project Title</label>
+                    <label class="text-xs font-800 text-[#1C1C1C] uppercase tracking-wider">Project Title</label>
                     {{ portfolio_form.title(class="form-input py-2") }}
                 </div>
                 <div class="space-y-1">
-                    <label class="text-xs font-700 text-slate-600 uppercase tracking-wider">Description</label>
+                    <label class="text-xs font-800 text-[#1C1C1C] uppercase tracking-wider">Description</label>
                     {{ portfolio_form.description(class="form-input py-2 resize-none", rows="2") }}
                 </div>
                 <div class="space-y-1">
-                    <label class="text-xs font-700 text-slate-600 uppercase tracking-wider">Link (Optional)</label>
+                    <label class="text-xs font-800 text-[#1C1C1C] uppercase tracking-wider">Link (Optional)</label>
                     {{ portfolio_form.project_url(class="form-input py-2", placeholder="https://...") }}
                 </div>
                 <div class="space-y-1">
-                    <label class="text-xs font-700 text-slate-600 uppercase tracking-wider">Cover Image</label>
+                    <label class="text-xs font-800 text-[#1C1C1C] uppercase tracking-wider">Cover Image</label>
                     {{ portfolio_form.image(class="form-input py-2 text-xs", style="padding: 0.4rem;") }}
                 </div>
-                <button type="submit" class="btn-premium w-full py-2 text-sm shadow-sm">Upload Project 📁</button>
+                <button type="submit" class="btn-premium w-full py-2 text-sm">Upload Project 📁</button>
             </form>
         </div>
 
         <!-- Danger Zone -->
-        <div class="mt-8 pt-6 border-t border-slate-200/80 space-y-4">
+        <div class="mt-8 pt-6 border-t-2 border-[#1C1C1C] space-y-4">
             <div>
-                <h3 class="text-base font-800 text-red-600">Danger Zone</h3>
-                <p class="text-xs text-slate-500 mt-1">This action is permanent and cannot be undone.</p>
+                <h3 class="text-base font-900 text-[#FF4F00]">Danger Zone</h3>
+                <p class="text-xs text-[#1C1C1C] opacity-75 mt-1 font-500">This action is permanent and cannot be undone.</p>
             </div>
             <form method="POST" action="{{ url_for('user.delete_account') }}"
                   onsubmit="return confirm('Permanently deactivate your account? This cannot be undone.');">
                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 <button type="submit"
-                        class="flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-700 text-red-600
-                               border border-red-200 bg-red-50 hover:bg-red-100 hover:border-red-300
-                               transition-all shadow-xs">
+                        class="flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-800 text-[#FFFFFF]
+                               border-2 border-[#1C1C1C] bg-[#1C1C1C] hover:bg-[#FF4F00]
+                               transition-all shadow-[0_3px_0_#FF4F00]">
                     🗑 Delete Account
                 </button>
             </form>
@@ -222,7 +224,6 @@
             cropperContainer.classList.remove('hidden');
             uploadLabel.classList.add('hidden');
 
-            // Destroy previous cropper instance if exists
             if (cropper) cropper.destroy();
 
             cropper = new Cropper(cropperImage, {
@@ -255,7 +256,7 @@
             cropperContainer.classList.add('hidden');
             uploadLabel.classList.remove('hidden');
             uploadText.textContent = '✅ Image cropped & ready!';
-            uploadText.classList.add('text-green-400');
+            uploadText.classList.add('text-[#FF4F00]');
 
             cropper.destroy();
             cropper = null;

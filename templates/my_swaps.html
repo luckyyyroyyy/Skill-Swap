@@ -5,7 +5,7 @@
 
     <div class="space-y-1">
         <div class="section-label">Swap Manager</div>
-        <h1 class="text-3xl font-800 text-slate-900 mt-2">🔁 My Swaps</h1>
+        <h1 class="text-3xl font-900 text-[#1C1C1C] mt-2">🔁 My Swaps</h1>
     </div>
 
     <!-- Tabs -->
@@ -13,19 +13,19 @@
 
         <!-- Received -->
         <div class="space-y-4">
-            <h2 class="text-lg font-800 text-slate-900 flex items-center gap-3">
-                <span class="w-1.5 h-6 rounded-full bg-gradient-premium"></span>
+            <h2 class="text-lg font-900 text-[#1C1C1C] flex items-center gap-3">
+                <span class="w-2 h-6 rounded-full bg-[#FF4F00] border border-[#1C1C1C]"></span>
                 📥 Received
-                {% if received_requests %}<span class="badge badge-cyan">{{ received_requests|length }}</span>{% endif %}
+                {% if received_requests %}<span class="badge badge-indigo">{{ received_requests|length }}</span>{% endif %}
             </h2>
 
             {% for req in received_requests %}
-                <div class="glass-card radial-glow p-6 rounded-2xl space-y-4 border border-slate-200/90 bg-white/95 shadow-sm">
+                <div class="glass-card radial-glow p-6 rounded-2xl space-y-4">
                     <div class="flex items-center gap-3">
-                        <div class="avatar bg-slate-100 border border-slate-200 text-slate-800 font-bold">{{ req.sender.username[0]|upper }}</div>
+                        <div class="avatar font-800">{{ req.sender.username[0]|upper }}</div>
                         <div class="flex-1">
-                            <div class="font-700 text-slate-900">{{ req.sender.username }}</div>
-                            <div class="text-xs text-slate-500 mt-0.5 font-medium">Wants to swap with you</div>
+                            <div class="font-800 text-[#1C1C1C]">{{ req.sender.username }}</div>
+                            <div class="text-xs text-[#1C1C1C] opacity-75 mt-0.5 font-600">Wants to swap with you</div>
                         </div>
                         <div class="status-dot
                             {% if req.status == 'pending' %}status-pending
@@ -33,9 +33,9 @@
                             {% else %}status-rejected{% endif %}">
                         </div>
                     </div>
-                    <div class="text-xs font-600 text-slate-500 capitalize">Status: <span class="font-bold text-slate-700">{{ req.status }}</span></div>
+                    <div class="text-xs font-700 text-[#1C1C1C] capitalize">Status: <span class="font-900 text-[#FF4F00]">{{ req.status }}</span></div>
                     {% if req.proposed_time %}
-                        <div class="text-xs font-600 text-indigo-700 bg-indigo-50 border border-indigo-200 inline-block px-2.5 py-1 rounded-lg">
+                        <div class="text-xs font-800 text-[#1C1C1C] bg-[#FFC400] border-2 border-[#1C1C1C] inline-block px-2.5 py-1 rounded-lg">
                             📅 Proposed Time: {{ req.proposed_time.strftime('%b %d, %Y at %H:%M') }}
                         </div>
                     {% endif %}
@@ -43,43 +43,43 @@
                     {% if req.status == "pending" %}
                         <div class="flex gap-2">
                             <a href="{{ url_for('swap.accept_swap', swap_id=req.id) }}"
-                               class="flex-1 py-2 text-center rounded-xl text-sm font-700 bg-emerald-50 text-emerald-800
-                                      border border-emerald-200 hover:bg-emerald-100 transition-colors shadow-xs">
+                               class="flex-1 py-2 text-center rounded-xl text-sm font-800 bg-[#FFC400] text-[#1C1C1C]
+                                      border-2 border-[#1C1C1C] hover:bg-[#FF4F00] hover:text-[#FFFFFF] transition-colors shadow-[0_3px_0_#1C1C1C]">
                                 ✓ Accept
                             </a>
                             <a href="{{ url_for('swap.reject_swap', swap_id=req.id) }}"
-                               class="flex-1 py-2 text-center rounded-xl text-sm font-700 bg-red-50 text-red-700
-                                      border border-red-200 hover:bg-red-100 transition-colors shadow-xs">
+                               class="flex-1 py-2 text-center rounded-xl text-sm font-800 bg-[#1C1C1C] text-[#FFFFFF]
+                                      border-2 border-[#1C1C1C] hover:bg-[#FF4F00] transition-colors shadow-[0_3px_0_#1C1C1C]">
                                 ✕ Reject
                             </a>
                         </div>
                     {% elif req.status == "accepted" %}
                         <div class="flex flex-col gap-2 pt-1">
                             <a href="{{ url_for('swap.workspace', swap_id=req.id) }}"
-                               class="w-full py-2.5 text-center rounded-xl text-xs font-bold btn-premium shadow-md flex items-center justify-center gap-2">
+                               class="w-full py-2.5 text-center rounded-xl text-xs font-800 btn-premium flex items-center justify-center gap-2">
                                 🚀 Launch Live Workspace & Video
                             </a>
                             <div class="grid grid-cols-2 sm:flex gap-2">
                                 <a href="{{ url_for('chat.chat_view', swap_id=req.id) }}"
-                                   class="flex-1 py-2 text-center rounded-xl text-xs font-bold bg-cyan-50 text-cyan-800
-                                          border border-cyan-200 hover:bg-cyan-100 transition-colors shadow-xs">
+                                   class="flex-1 py-2 text-center rounded-xl text-xs font-800 bg-[#FFFFFF] text-[#1C1C1C]
+                                          border-2 border-[#1C1C1C] hover:bg-[#FFC400] transition-colors shadow-[0_2px_0_#1C1C1C]">
                                     💬 Chat
                                 </a>
                                 {% if req.proposed_time %}
                                     <a href="{{ google_calendar_link(req, current_user) }}" target="_blank"
-                                       class="px-3 py-2 text-center rounded-xl text-xs font-bold bg-indigo-50 text-indigo-700
-                                              border border-indigo-200 hover:bg-indigo-100 transition-colors shadow-xs" title="Add to Google Calendar">
+                                       class="px-3 py-2 text-center rounded-xl text-xs font-800 bg-[#FFC400] text-[#1C1C1C]
+                                              border-2 border-[#1C1C1C] hover:bg-[#FF4F00] hover:text-[#FFFFFF] transition-colors shadow-[0_2px_0_#1C1C1C]" title="Add to Google Calendar">
                                         📅 G-Cal
                                     </a>
                                     <a href="{{ url_for('swap.export_calendar_ics', swap_id=req.id) }}"
-                                       class="px-3 py-2 text-center rounded-xl text-xs font-bold bg-sky-50 text-sky-700
-                                              border border-sky-200 hover:bg-sky-100 transition-colors shadow-xs" title="Download .ICS Calendar file">
+                                       class="px-3 py-2 text-center rounded-xl text-xs font-800 bg-[#FFFFFF] text-[#1C1C1C]
+                                              border-2 border-[#1C1C1C] hover:bg-[#FFC400] transition-colors shadow-[0_2px_0_#1C1C1C]" title="Download .ICS Calendar file">
                                         📥 .ICS
                                     </a>
                                 {% endif %}
                                 <a href="{{ url_for('swap.complete_swap', swap_id=req.id) }}" onclick="return confirm('Complete this swap? Both will receive XP and +1 Time-Bank Credit!');"
-                                   class="flex-1 py-2 text-center rounded-xl text-xs font-bold bg-emerald-50 text-emerald-800
-                                          border border-emerald-200 hover:bg-emerald-100 transition-colors shadow-xs">
+                                   class="flex-1 py-2 text-center rounded-xl text-xs font-800 bg-[#FFC400] text-[#1C1C1C]
+                                          border-2 border-[#1C1C1C] hover:bg-[#FF4F00] hover:text-[#FFFFFF] transition-colors shadow-[0_2px_0_#1C1C1C]">
                                     ✅ Complete
                                 </a>
                             </div>
@@ -87,7 +87,7 @@
                     {% endif %}
                 </div>
             {% else %}
-                <div class="glass-card p-7 rounded-2xl text-center text-slate-500 italic text-sm border border-slate-200 bg-white/90 shadow-sm">
+                <div class="glass-card p-7 rounded-2xl text-center text-[#1C1C1C] opacity-75 italic text-sm font-600">
                     No incoming swap requests yet.
                 </div>
             {% endfor %}
@@ -95,21 +95,21 @@
 
         <!-- Sent -->
         <div class="space-y-4">
-            <h2 class="text-lg font-800 text-slate-900 flex items-center gap-3">
-                <span class="w-1.5 h-6 rounded-full" style="background: var(--grad-warm)"></span>
+            <h2 class="text-lg font-900 text-[#1C1C1C] flex items-center gap-3">
+                <span class="w-2 h-6 rounded-full bg-[#FFC400] border border-[#1C1C1C]"></span>
                 📤 Sent
-                {% if sent_requests %}<span class="badge badge-pink">{{ sent_requests|length }}</span>{% endif %}
+                {% if sent_requests %}<span class="badge badge-amber">{{ sent_requests|length }}</span>{% endif %}
             </h2>
 
             {% for req in sent_requests %}
-                <div class="glass-card radial-glow p-6 rounded-2xl space-y-4 border border-slate-200/90 bg-white/95 shadow-sm">
+                <div class="glass-card radial-glow p-6 rounded-2xl space-y-4">
                     <div class="flex items-center gap-3">
-                        <div class="avatar bg-slate-100 border border-slate-200 text-slate-800 font-bold">{{ req.receiver.username[0]|upper }}</div>
+                        <div class="avatar font-800" style="background: #FFC400; color: #1C1C1C;">{{ req.receiver.username[0]|upper }}</div>
                         <div class="flex-1">
-                            <div class="font-700 text-slate-900">{{ req.receiver.username }}</div>
-                            <div class="text-xs text-slate-500 mt-0.5 capitalize font-medium">{{ req.status }}</div>
+                            <div class="font-800 text-[#1C1C1C]">{{ req.receiver.username }}</div>
+                            <div class="text-xs text-[#FF4F00] mt-0.5 capitalize font-800">{{ req.status }}</div>
                             {% if req.proposed_time %}
-                                <div class="text-xs font-600 text-indigo-700 bg-indigo-50 border border-indigo-200 inline-block px-2.5 py-1 rounded-lg mt-2">
+                                <div class="text-xs font-800 text-[#1C1C1C] bg-[#FFC400] border-2 border-[#1C1C1C] inline-block px-2.5 py-1 rounded-lg mt-2">
                                     📅 Proposed Time: {{ req.proposed_time.strftime('%b %d, %Y at %H:%M') }}
                                 </div>
                             {% endif %}
@@ -125,21 +125,21 @@
                     {% if req.status == "accepted" %}
                         <div class="flex flex-col gap-2 pt-1">
                             <a href="{{ url_for('swap.workspace', swap_id=req.id) }}"
-                               class="w-full py-2 text-center rounded-xl text-xs font-bold btn-premium shadow-md flex items-center justify-center gap-2">
+                               class="w-full py-2 text-center rounded-xl text-xs font-800 btn-premium flex items-center justify-center gap-2">
                                 🚀 Launch Live Workspace & Video
                             </a>
                             <div class="grid grid-cols-2 sm:flex gap-2">
                                 <a href="{{ url_for('chat.chat_view', swap_id=req.id) }}"
-                                   class="flex-1 py-2 text-center rounded-xl text-xs font-bold bg-cyan-50 text-cyan-800 border border-cyan-200 hover:bg-cyan-100 transition-colors shadow-xs">
+                                   class="flex-1 py-2 text-center rounded-xl text-xs font-800 bg-[#FFFFFF] text-[#1C1C1C] border-2 border-[#1C1C1C] hover:bg-[#FFC400] transition-colors shadow-[0_2px_0_#1C1C1C]">
                                     💬 Open Chat
                                 </a>
                                 {% if req.proposed_time %}
                                     <a href="{{ google_calendar_link(req, current_user) }}" target="_blank"
-                                       class="px-3 py-2 text-center rounded-xl text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100 transition-colors shadow-xs" title="Add to Google Calendar">
+                                       class="px-3 py-2 text-center rounded-xl text-xs font-800 bg-[#FFC400] text-[#1C1C1C] border-2 border-[#1C1C1C] hover:bg-[#FF4F00] hover:text-[#FFFFFF] transition-colors shadow-[0_2px_0_#1C1C1C]" title="Add to Google Calendar">
                                         📅 G-Cal
                                     </a>
                                     <a href="{{ url_for('swap.export_calendar_ics', swap_id=req.id) }}"
-                                       class="px-3 py-2 text-center rounded-xl text-xs font-bold bg-sky-50 text-sky-700 border border-sky-200 hover:bg-sky-100 transition-colors shadow-xs" title="Download .ICS Calendar file">
+                                       class="px-3 py-2 text-center rounded-xl text-xs font-800 bg-[#FFFFFF] text-[#1C1C1C] border-2 border-[#1C1C1C] hover:bg-[#FFC400] transition-colors shadow-[0_2px_0_#1C1C1C]" title="Download .ICS Calendar file">
                                         📥 .ICS
                                     </a>
                                 {% endif %}
@@ -148,7 +148,7 @@
                     {% endif %}
                 </div>
             {% else %}
-                <div class="glass-card p-7 rounded-2xl text-center text-slate-500 italic text-sm border border-slate-200 bg-white/90 shadow-sm">
+                <div class="glass-card p-7 rounded-2xl text-center text-[#1C1C1C] opacity-75 italic text-sm font-600">
                     No outgoing swap requests sent yet.
                 </div>
             {% endfor %}

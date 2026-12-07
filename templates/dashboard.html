@@ -6,56 +6,56 @@
     <!-- =========================================================================
          1. EXECUTIVE IDENTITY RIBBON & XP PROGRESSION ENGINE
          ========================================================================= -->
-    <section class="glass-card card-shine p-6 sm:p-8 rounded-3xl border border-slate-200/90 bg-white/90 shadow-xl relative overflow-hidden shadow-2xl">
-        <div class="absolute top-0 right-0 w-80 h-80 bg-cyan-500/10 rounded-full blur-3xl pointer-events-none"></div>
-        <div class="absolute bottom-0 left-0 w-80 h-80 bg-pink-500/10 rounded-full blur-3xl pointer-events-none"></div>
+    <section class="glass-card card-shine p-6 sm:p-8 rounded-3xl relative overflow-hidden">
+        <!-- Solid corner accents -->
+        <div class="absolute top-0 right-0 w-16 h-16 bg-[#FFC400] border-l-2 border-b-2 border-[#1C1C1C] rounded-bl-3xl pointer-events-none"></div>
 
         <div class="relative z-10 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
             <!-- User Identity & Rank Crest -->
             <div class="flex items-center gap-4 sm:gap-5">
                 <div class="relative shrink-0">
-                    <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-gradient-premium flex items-center justify-center text-2xl sm:text-3xl font-900 text-slate-900 shadow-xl shadow-cyan-500/30 ring-2 ring-cyan-400/40">
+                    <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-[#FF4F00] border-2 border-[#1C1C1C] flex items-center justify-center text-2xl sm:text-3xl font-900 text-[#FFFFFF] shadow-[0_4px_0_#1C1C1C]">
                         {{ current_user.username[0]|upper }}
                     </div>
-                    <span class="radar-beacon absolute -bottom-1 -right-1 w-4 h-4 rounded-full bg-emerald-400" title="Online & Ready to Swap"></span>
+                    <span class="radar-beacon absolute -bottom-1 -right-1 w-4 h-4 rounded-full bg-[#FFC400] border-2 border-[#1C1C1C]" title="Online & Ready to Swap"></span>
                 </div>
 
                 <div class="space-y-1.5">
                     <div class="flex flex-wrap items-center gap-2.5">
-                        <h1 class="text-2xl sm:text-3xl font-900 text-slate-900 tracking-tight">
+                        <h1 class="text-2xl sm:text-3xl font-900 text-[#1C1C1C] tracking-tight">
                             {{ current_user.username }}
                         </h1>
-                        <span class="px-3 py-1 rounded-full text-xs font-700 bg-cyan-500/15 border border-cyan-500/30 text-cyan-300 shadow-[0_0_12px_rgba(0,242,254,0.25)]">
+                        <span class="px-3 py-1 rounded-full text-xs font-800 bg-[#FFC400] border-2 border-[#1C1C1C] text-[#1C1C1C]">
                             {{ current_rank }}
                         </span>
                     </div>
-                    <p class="text-xs sm:text-sm text-slate-300 max-w-md line-clamp-1">
+                    <p class="text-xs sm:text-sm text-[#1C1C1C] max-w-md line-clamp-1 font-500">
                         {{ current_user.bio or "Active knowledge swapper leveling up craft & community." }}
                     </p>
-                    <div class="flex items-center gap-3 text-xs text-slate-400 font-500 pt-0.5">
+                    <div class="flex items-center gap-3 text-xs text-[#1C1C1C] font-600 pt-0.5">
                         <span class="flex items-center gap-1">🌐 {{ current_user.timezone or "UTC" }}</span>
                         <span>•</span>
-                        <span class="text-amber-400 font-600">⭐ {{ "%.1f"|format(current_user.rating) }} ({{ current_user.total_reviews }} reviews)</span>
+                        <span class="text-[#FF4F00] font-800">⭐ {{ "%.1f"|format(current_user.rating) }} ({{ current_user.total_reviews }} reviews)</span>
                     </div>
                 </div>
             </div>
 
             <!-- Next-Tier Progression Engine -->
-            <div class="w-full lg:w-80 p-4 rounded-2xl bg-slate-50/90 border border-slate-200 shadow-xs space-y-2.5">
+            <div class="w-full lg:w-80 p-4 rounded-2xl bg-[#FFC400] border-2 border-[#1C1C1C] shadow-[0_3px_0_#1C1C1C] space-y-2.5">
                 <div class="flex items-center justify-between text-xs">
-                    <span class="text-slate-400 font-600">Rank Progression</span>
-                    <span class="text-cyan-300 font-800">{{ current_user.xp }} / {{ rank_target }} XP</span>
+                    <span class="text-[#1C1C1C] font-800">Rank Progression</span>
+                    <span class="text-[#1C1C1C] bg-[#FFFFFF] px-2 py-0.5 rounded-md border border-[#1C1C1C] font-900">{{ current_user.xp }} / {{ rank_target }} XP</span>
                 </div>
 
                 <!-- Custom Progress Bar -->
-                <div class="h-2.5 w-full bg-white/10 rounded-full overflow-hidden relative">
-                    <div class="h-full bg-gradient-to-r from-cyan-400 to-indigo-500 rounded-full transition-all duration-700"
+                <div class="h-3 w-full bg-[#FFFFFF] border-2 border-[#1C1C1C] rounded-full overflow-hidden relative">
+                    <div class="h-full bg-[#FF4F00] rounded-full transition-all duration-700"
                          style="width: {{ rank_progress_pct }}%;"></div>
                 </div>
 
-                <div class="flex items-center justify-between text-[11px] font-700">
-                    <span class="text-slate-400">{{ current_rank }}</span>
-                    <span class="text-indigo-400 flex items-center gap-1">
+                <div class="flex items-center justify-between text-[11px] font-800">
+                    <span class="text-[#1C1C1C]">{{ current_rank }}</span>
+                    <span class="text-[#1C1C1C] flex items-center gap-1">
                         <span>Next: {{ next_rank }}</span>
                         <span>({{ rank_target - current_user.xp }} XP left)</span>
                     </span>
@@ -64,10 +64,10 @@
 
             <!-- Quick Action Hub -->
             <div class="flex flex-wrap lg:flex-col gap-2 w-full sm:w-auto shrink-0">
-                <a href="{{ url_for('user.discover') }}" class="btn-premium magnetic px-4 py-2.5 text-xs font-700 flex items-center justify-center gap-1.5 shadow-lg shadow-cyan-500/20">
+                <a href="{{ url_for('user.discover') }}" class="btn-premium magnetic px-4 py-2.5 text-xs font-800 flex items-center justify-center gap-1.5">
                     <span>Discover Peers ✨</span>
                 </a>
-                <a href="{{ url_for('user.edit_profile') }}" class="btn-outline magnetic px-4 py-2 text-xs font-600 flex items-center justify-center gap-1.5 border-slate-200 text-slate-700 hover:border-cyan-500 hover:text-cyan-800 bg-white shadow-xs">
+                <a href="{{ url_for('user.edit_profile') }}" class="btn-outline magnetic px-4 py-2 text-xs font-800 flex items-center justify-center gap-1.5">
                     <span>⚙️ Edit Profile</span>
                 </a>
             </div>
@@ -80,74 +80,74 @@
     <section class="grid grid-cols-2 lg:grid-cols-5 gap-4 sm:gap-5">
         <!-- Metric 1: Synergy Potential -->
         <div class="dashboard-kpi-card p-5 rounded-2xl">
-            <div class="flex items-center justify-between text-slate-500 text-xs font-600 mb-2">
+            <div class="flex items-center justify-between text-[#1C1C1C] text-xs font-800 mb-2">
                 <span>Synergy Matches</span>
-                <span class="text-cyan-500 text-base">🎯</span>
+                <span class="text-base">🎯</span>
             </div>
-            <div class="text-2xl sm:text-3xl font-900 text-slate-900 flex items-center gap-1.5">
+            <div class="text-2xl sm:text-3xl font-900 text-[#1C1C1C] flex items-center gap-1.5">
                 <span>{{ all_matches_count }}</span>
-                <span class="text-xs text-cyan-700 font-700 bg-cyan-50 border border-cyan-200 px-1.5 py-0.5 rounded-md">Live</span>
+                <span class="text-xs text-[#1C1C1C] font-800 bg-[#FFC400] border border-[#1C1C1C] px-1.5 py-0.5 rounded-md">Live</span>
             </div>
-            <div class="text-[11px] text-slate-500 mt-1 flex items-center justify-between">
+            <div class="text-[11px] text-[#1C1C1C] mt-1 flex items-center justify-between font-600">
                 <span>Compatible peers</span>
-                <a href="{{ url_for('user.discover') }}" class="text-cyan-700 font-bold hover:underline">View →</a>
+                <a href="{{ url_for('user.discover') }}" class="text-[#FF4F00] font-800 hover:underline">View →</a>
             </div>
         </div>
 
         <!-- Metric 2: Time-Bank Skill Credits -->
         <div class="dashboard-kpi-card p-5 rounded-2xl">
-            <div class="flex items-center justify-between text-slate-500 text-xs font-600 mb-2">
+            <div class="flex items-center justify-between text-[#1C1C1C] text-xs font-800 mb-2">
                 <span>Time-Bank Credits</span>
-                <span class="text-amber-500 text-base">🪙</span>
+                <span class="text-base">🪙</span>
             </div>
-            <div class="text-2xl sm:text-3xl font-900 text-amber-600 flex items-center gap-1">
+            <div class="text-2xl sm:text-3xl font-900 text-[#FF4F00] flex items-center gap-1">
                 <span>{{ current_user.credits if current_user.credits is not none else 3 }}</span>
-                <span class="text-xs text-amber-700 font-bold bg-amber-50 border border-amber-200 px-1.5 py-0.5 rounded-md">Active</span>
+                <span class="text-xs text-[#FFFFFF] font-800 bg-[#FF4F00] border border-[#1C1C1C] px-1.5 py-0.5 rounded-md">Active</span>
             </div>
-            <div class="text-[11px] text-slate-500 mt-1">
+            <div class="text-[11px] text-[#1C1C1C] mt-1 font-600">
                 <span>+1 Credit per swap session</span>
             </div>
         </div>
 
         <!-- Metric 3: Earned XP & Mastery -->
         <div class="dashboard-kpi-card p-5 rounded-2xl">
-            <div class="flex items-center justify-between text-slate-500 text-xs font-600 mb-2">
+            <div class="flex items-center justify-between text-[#1C1C1C] text-xs font-800 mb-2">
                 <span>Mastery XP</span>
-                <span class="text-indigo-500 text-base">⚡</span>
+                <span class="text-base">⚡</span>
             </div>
-            <div class="text-2xl sm:text-3xl font-900 text-slate-900">
+            <div class="text-2xl sm:text-3xl font-900 text-[#1C1C1C]">
                 {{ current_user.xp }}
             </div>
-            <div class="text-[11px] text-slate-500 mt-1">
+            <div class="text-[11px] text-[#1C1C1C] mt-1 font-600">
                 {{ current_user.xp // 100 }} Milestone ranks cleared
             </div>
         </div>
 
         <!-- Metric 4: Community Trust Score -->
         <div class="dashboard-kpi-card p-5 rounded-2xl">
-            <div class="flex items-center justify-between text-slate-500 text-xs font-600 mb-2">
+            <div class="flex items-center justify-between text-[#1C1C1C] text-xs font-800 mb-2">
                 <span>Trust Rating</span>
-                <span class="text-amber-500 text-base">⭐</span>
+                <span class="text-base">⭐</span>
             </div>
-            <div class="text-2xl sm:text-3xl font-900 text-amber-600">
+            <div class="text-2xl sm:text-3xl font-900 text-[#FF4F00]">
                 {{ "%.1f"|format(current_user.rating) }}
             </div>
-            <div class="text-[11px] text-slate-500 mt-1">
+            <div class="text-[11px] text-[#1C1C1C] mt-1 font-600">
                 {{ current_user.total_reviews }} Verified peer evaluations
             </div>
         </div>
 
         <!-- Metric 5: Active Exchanges -->
         <div class="dashboard-kpi-card p-5 rounded-2xl col-span-2 lg:col-span-1">
-            <div class="flex items-center justify-between text-slate-500 text-xs font-600 mb-2">
+            <div class="flex items-center justify-between text-[#1C1C1C] text-xs font-800 mb-2">
                 <span>Active Swaps</span>
-                <span class="text-emerald-500 text-base">🔄</span>
+                <span class="text-base">🔄</span>
             </div>
-            <div class="text-2xl sm:text-3xl font-900 text-emerald-600">
+            <div class="text-2xl sm:text-3xl font-900 text-[#1C1C1C]">
                 {{ active_swaps|length }}
             </div>
-            <div class="text-[11px] text-slate-500 mt-1">
-                <a href="{{ url_for('swap.my_swaps') }}" class="text-emerald-700 font-bold hover:underline">Manage Swaps →</a>
+            <div class="text-[11px] text-[#1C1C1C] mt-1">
+                <a href="{{ url_for('swap.my_swaps') }}" class="text-[#FF4F00] font-800 hover:underline">Manage Swaps →</a>
             </div>
         </div>
     </section>
@@ -158,19 +158,19 @@
     <section class="space-y-4">
         <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
             <div>
-                <h2 class="text-xl sm:text-2xl font-800 text-slate-900 flex items-center gap-2">
+                <h2 class="text-xl sm:text-2xl font-900 text-[#1C1C1C] flex items-center gap-2">
                     <span>Two-Domain Skill Studio</span>
-                    <span class="text-xs px-2.5 py-0.5 rounded-full bg-white/10 text-slate-300 font-600">Offer ⇄ Want</span>
+                    <span class="text-xs px-2.5 py-0.5 rounded-full bg-[#FFC400] border-2 border-[#1C1C1C] text-[#1C1C1C] font-800">Offer ⇄ Want</span>
                 </h2>
-                <p class="text-xs sm:text-sm text-slate-400">Manage what you teach to unlock reciprocal learning matches.</p>
+                <p class="text-xs sm:text-sm text-[#1C1C1C] opacity-80 font-500">Manage what you teach to unlock reciprocal learning matches.</p>
             </div>
 
             <!-- Skill Balance Ratio Indicator -->
-            <div class="w-full sm:w-64 p-3 rounded-xl bg-slate-50/90 border border-slate-200 shadow-xs space-y-1.5">
-                <div class="flex items-center justify-between text-[11px] font-700">
-                    <span class="text-cyan-300">{{ offers|length }} Offered</span>
-                    <span class="text-slate-500">•</span>
-                    <span class="text-pink-300">{{ wants|length }} Desired</span>
+            <div class="w-full sm:w-64 p-3 rounded-xl bg-[#FFFFFF] border-2 border-[#1C1C1C] shadow-[0_3px_0_#1C1C1C] space-y-1.5">
+                <div class="flex items-center justify-between text-[11px] font-800">
+                    <span class="text-[#FF4F00]">{{ offers|length }} Offered</span>
+                    <span class="text-[#1C1C1C]">•</span>
+                    <span class="text-[#1C1C1C] bg-[#FFC400] px-1.5 rounded border border-[#1C1C1C]">{{ wants|length }} Desired</span>
                 </div>
                 <div class="skill-balance-track">
                     {% set total_s = offers|length + wants|length %}
@@ -178,7 +178,7 @@
                         <div class="skill-balance-offer" style="width: {{ (offers|length / total_s * 100)|int }}%;"></div>
                         <div class="skill-balance-want" style="width: {{ (wants|length / total_s * 100)|int }}%;"></div>
                     {% else %}
-                        <div class="w-full bg-white/10"></div>
+                        <div class="w-full bg-[#FFFFFF]"></div>
                     {% endif %}
                 </div>
             </div>
@@ -187,16 +187,16 @@
         <div class="grid lg:grid-cols-2 gap-6">
 
             <!-- Studio Bay 1: Skills I Offer (Teach) -->
-            <div class="glass-card p-6 sm:p-7 rounded-3xl border border-slate-200/90 bg-white/90 shadow-lg space-y-5">
+            <div class="glass-card p-6 sm:p-7 rounded-3xl space-y-5">
                 <div class="flex items-center justify-between">
                     <div class="flex items-center gap-2.5">
-                        <span class="w-8 h-8 rounded-xl bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-center text-cyan-400 font-800 text-sm">🎯</span>
+                        <span class="w-8 h-8 rounded-xl bg-[#FF4F00] border-2 border-[#1C1C1C] flex items-center justify-center text-[#FFFFFF] font-800 text-sm">🎯</span>
                         <div>
-                            <h3 class="font-800 text-base text-slate-900">Skills I Offer (Teach)</h3>
-                            <p class="text-xs text-slate-400">Your expertise that unlocks peer swaps</p>
+                            <h3 class="font-800 text-base text-[#1C1C1C]">Skills I Offer (Teach)</h3>
+                            <p class="text-xs text-[#1C1C1C] opacity-75 font-500">Your expertise that unlocks peer swaps</p>
                         </div>
                     </div>
-                    <span class="badge badge-cyan text-xs font-700">{{ offers|length }} Listed</span>
+                    <span class="badge badge-indigo text-xs font-800">{{ offers|length }} Listed</span>
                 </div>
 
                 <!-- Quick Inline Add Form -->
@@ -207,7 +207,7 @@
                     <div class="grid grid-cols-2 sm:flex gap-2">
                         {{ form.category(class="form-input text-xs w-full sm:w-32 shrink-0") }}
                         {{ form.proficiency_level(class="form-input text-xs w-full sm:w-32 shrink-0") }}
-                        <button type="submit" class="col-span-2 sm:col-span-1 btn-premium magnetic px-4 py-2 text-xs font-700 rounded-xl shrink-0" title="Add Offered Skill">
+                        <button type="submit" class="col-span-2 sm:col-span-1 btn-premium magnetic px-4 py-2 text-xs font-800 rounded-xl shrink-0" title="Add Offered Skill">
                             + Add
                         </button>
                     </div>
@@ -216,21 +216,21 @@
                 <!-- Listed Offered Skill Chips with Inline Delete -->
                 <div class="flex flex-wrap gap-2 pt-1">
                     {% for skill in offers %}
-                    <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-cyan-50 border border-cyan-200 text-cyan-900 text-xs font-600 shadow-xs group hover:border-cyan-300 transition-all">
+                    <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#FF4F00] border-2 border-[#1C1C1C] text-[#FFFFFF] text-xs font-700 shadow-[0_2px_0_#1C1C1C] transition-all">
                         <span>🎯 {{ skill.name }}</span>
-                        <span class="text-[9px] uppercase px-1.5 py-0.5 rounded bg-cyan-100 text-cyan-800 font-800">{{ skill.proficiency_level }}</span>
+                        <span class="text-[9px] uppercase px-1.5 py-0.5 rounded bg-[#FFFFFF] text-[#1C1C1C] border border-[#1C1C1C] font-900">{{ skill.proficiency_level }}</span>
                         {% if skill.endorsements_count and skill.endorsements_count > 0 %}
-                        <span class="text-[9px] px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300 font-bold flex items-center gap-0.5" title="Peer Verified Endorsements">
+                        <span class="text-[9px] px-1.5 py-0.5 rounded-full bg-[#FFC400] text-[#1C1C1C] border border-[#1C1C1C] font-800 flex items-center gap-0.5" title="Peer Verified Endorsements">
                             <span>✨</span><span>Verified ({{ skill.endorsements_count }})</span>
                         </span>
                         {% endif %}
                         <form method="POST" action="{{ url_for('user.delete_skill', skill_id=skill.id) }}" class="inline" onsubmit="return confirm('Remove skill {{ skill.name }}?');">
                             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                            <button type="submit" class="skill-pill-delete text-xs text-slate-400 hover:text-red-500" title="Remove this skill">✕</button>
+                            <button type="submit" class="skill-pill-delete text-xs text-[#FFFFFF] hover:text-[#FFC400] font-900" title="Remove this skill">✕</button>
                         </form>
                     </div>
                     {% else %}
-                    <div class="w-full py-6 text-center text-xs text-slate-500 border border-dashed border-slate-300 rounded-2xl">
+                    <div class="w-full py-6 text-center text-xs text-[#1C1C1C] border-2 border-dashed border-[#1C1C1C] rounded-2xl font-600">
                         No offered skills yet. Add what you are confident teaching to start matching!
                     </div>
                     {% endfor %}
@@ -238,16 +238,16 @@
             </div>
 
             <!-- Studio Bay 2: Skills I Want (Learn) -->
-            <div class="glass-card p-6 sm:p-7 rounded-3xl border border-slate-200/90 bg-white/90 shadow-lg space-y-5">
+            <div class="glass-card p-6 sm:p-7 rounded-3xl space-y-5">
                 <div class="flex items-center justify-between">
                     <div class="flex items-center gap-2.5">
-                        <span class="w-8 h-8 rounded-xl bg-pink-500/10 border border-pink-500/30 flex items-center justify-center text-pink-600 font-800 text-sm">📚</span>
+                        <span class="w-8 h-8 rounded-xl bg-[#FFC400] border-2 border-[#1C1C1C] flex items-center justify-center text-[#1C1C1C] font-800 text-sm">📚</span>
                         <div>
-                            <h3 class="font-800 text-base text-slate-900">Skills I Want (Learn)</h3>
-                            <p class="text-xs text-slate-500">The crafts you desire to master</p>
+                            <h3 class="font-800 text-base text-[#1C1C1C]">Skills I Want (Learn)</h3>
+                            <p class="text-xs text-[#1C1C1C] opacity-75 font-500">The crafts you desire to master</p>
                         </div>
                     </div>
-                    <span class="badge badge-pink text-xs font-700">{{ wants|length }} Desired</span>
+                    <span class="badge badge-amber text-xs font-800">{{ wants|length }} Desired</span>
                 </div>
 
                 <!-- Quick Inline Add Form -->
@@ -258,7 +258,7 @@
                     <div class="grid grid-cols-2 sm:flex gap-2">
                         {{ form.category(class="form-input text-xs w-full sm:w-36 shrink-0") }}
                         {{ form.proficiency_level(class="hidden") }}
-                        <button type="submit" class="col-span-2 sm:col-span-1 btn-premium magnetic px-4 py-2 text-xs font-700 rounded-xl shrink-0" style="background: var(--grad-warm);" title="Add Wanted Skill">
+                        <button type="submit" class="col-span-2 sm:col-span-1 btn-warm magnetic px-4 py-2 text-xs font-800 rounded-xl shrink-0" title="Add Wanted Skill">
                             + Add
                         </button>
                     </div>
@@ -267,16 +267,16 @@
                 <!-- Listed Wanted Skill Chips with Inline Delete -->
                 <div class="flex flex-wrap gap-2 pt-1">
                     {% for skill in wants %}
-                    <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-pink-50 border border-pink-200 text-pink-900 text-xs font-600 shadow-xs group hover:border-pink-300 transition-all">
+                    <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#FFC400] border-2 border-[#1C1C1C] text-[#1C1C1C] text-xs font-700 shadow-[0_2px_0_#1C1C1C] transition-all">
                         <span>📚 {{ skill.name }}</span>
-                        <span class="text-[9px] uppercase px-1.5 py-0.5 rounded bg-pink-100 text-pink-800 font-800">{{ skill.category }}</span>
+                        <span class="text-[9px] uppercase px-1.5 py-0.5 rounded bg-[#FFFFFF] text-[#1C1C1C] border border-[#1C1C1C] font-900">{{ skill.category }}</span>
                         <form method="POST" action="{{ url_for('user.delete_skill', skill_id=skill.id) }}" class="inline" onsubmit="return confirm('Remove skill {{ skill.name }}?');">
                             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                            <button type="submit" class="skill-pill-delete text-xs text-slate-400 hover:text-red-500" title="Remove this skill">✕</button>
+                            <button type="submit" class="skill-pill-delete text-xs text-[#1C1C1C] hover:text-[#FF4F00] font-900" title="Remove this skill">✕</button>
                         </form>
                     </div>
                     {% else %}
-                    <div class="w-full py-6 text-center text-xs text-slate-500 border border-dashed border-slate-300 rounded-2xl">
+                    <div class="w-full py-6 text-center text-xs text-[#1C1C1C] border-2 border-dashed border-[#1C1C1C] rounded-2xl font-600">
                         Add the skills you want to learn to let our AI find your ideal mentors!
                     </div>
                     {% endfor %}
@@ -292,13 +292,13 @@
     <section class="space-y-4">
         <div class="flex items-center justify-between">
             <div>
-                <h2 class="text-xl sm:text-2xl font-800 text-slate-900 flex items-center gap-2">
+                <h2 class="text-xl sm:text-2xl font-900 text-[#1C1C1C] flex items-center gap-2">
                     <span>Synergy Radar</span>
-                    <span class="text-xs px-2.5 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 font-700 border border-cyan-500/30">AI Ranked</span>
+                    <span class="text-xs px-2.5 py-0.5 rounded-full bg-[#FFC400] text-[#1C1C1C] font-800 border-2 border-[#1C1C1C]">AI Ranked</span>
                 </h2>
-                <p class="text-xs sm:text-sm text-slate-400">Peers with maximum mutual skill compatibility.</p>
+                <p class="text-xs sm:text-sm text-[#1C1C1C] opacity-80 font-500">Peers with maximum mutual skill compatibility.</p>
             </div>
-            <a href="{{ url_for('user.discover') }}" class="text-xs font-700 text-cyan-300 hover:text-cyan-200 flex items-center gap-1">
+            <a href="{{ url_for('user.discover') }}" class="text-xs font-800 text-[#FF4F00] hover:underline flex items-center gap-1">
                 <span>View Full Discovery Zone</span>
                 <span>→</span>
             </a>
@@ -306,46 +306,46 @@
 
         <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
             {% for user, score in matches %}
-            <div class="glass-card card-shine p-5 rounded-3xl border border-slate-200/90 bg-white/90 shadow-lg flex flex-col justify-between hover:border-cyan-400/40 transition-all duration-300 hover:-translate-y-1">
+            <div class="glass-card card-shine p-5 rounded-3xl flex flex-col justify-between hover:-translate-y-1 transition-all duration-300">
                 <div>
                     <!-- Card Top: Avatar & Compatibility Circle Gauge -->
                     <div class="flex items-start justify-between mb-4">
                         <a href="{{ url_for('user.profile', username=user.username) }}" class="flex items-center gap-2.5 group">
-                            <div class="w-10 h-10 rounded-xl bg-gradient-premium flex items-center justify-center text-white font-800 text-sm shadow-md group-hover:scale-105 transition-transform">
+                            <div class="w-10 h-10 rounded-xl bg-[#FF4F00] border-2 border-[#1C1C1C] flex items-center justify-center text-[#FFFFFF] font-900 text-sm shadow-[0_2px_0_#1C1C1C] group-hover:bg-[#FFC400] group-hover:text-[#1C1C1C] transition-colors">
                                 {{ user.username[0]|upper }}
                             </div>
                             <div>
-                                <div class="font-700 text-sm text-slate-900 group-hover:text-cyan-700 transition-colors">{{ user.username }}</div>
-                                <div class="text-[10px] text-slate-400">{{ user.get_level() }}</div>
+                                <div class="font-800 text-sm text-[#1C1C1C] group-hover:text-[#FF4F00] transition-colors">{{ user.username }}</div>
+                                <div class="text-[10px] text-[#1C1C1C] opacity-75 font-600">{{ user.get_level() }}</div>
                             </div>
                         </a>
 
                         <!-- Circular Gauge -->
                         <div class="relative w-11 h-11 flex items-center justify-center shrink-0">
                             <svg class="w-full h-full transform -rotate-90">
-                                <circle cx="22" cy="22" r="18" stroke="rgba(255,255,255,0.1)" stroke-width="3" fill="transparent"/>
-                                <circle cx="22" cy="22" r="18" stroke="#00f2fe" stroke-width="3" stroke-dasharray="113" stroke-dashoffset="{{ 113 - (113 * (score / 100)) }}" stroke-linecap="round" fill="transparent"/>
+                                <circle cx="22" cy="22" r="18" stroke="#FFC400" stroke-width="3" fill="transparent"/>
+                                <circle cx="22" cy="22" r="18" stroke="#FF4F00" stroke-width="3.5" stroke-dasharray="113" stroke-dashoffset="{{ 113 - (113 * (score / 100)) }}" stroke-linecap="round" fill="transparent"/>
                             </svg>
-                            <span class="absolute text-[10px] font-900 text-cyan-300">{{ score }}%</span>
+                            <span class="absolute text-[10px] font-900 text-[#1C1C1C]">{{ score }}%</span>
                         </div>
                     </div>
 
                     <!-- Skills Offered & Wanted -->
                     <div class="space-y-2 mb-4">
-                        <div class="text-[10px] font-700 text-slate-500 uppercase tracking-wider">Teaches</div>
+                        <div class="text-[10px] font-800 text-[#1C1C1C] uppercase tracking-wider">Teaches</div>
                         <div class="flex flex-wrap gap-1">
                             {% for s in user.skills if s.type == 'offer' %}
                                 {% if loop.index <= 2 %}
-                                <span class="text-[10px] px-2 py-0.5 rounded-md bg-cyan-500/10 text-cyan-300 border border-cyan-500/20 font-500">{{ s.name }}</span>
+                                <span class="text-[10px] px-2 py-0.5 rounded-md bg-[#FF4F00] text-[#FFFFFF] border border-[#1C1C1C] font-700">{{ s.name }}</span>
                                 {% endif %}
                             {% endfor %}
                         </div>
 
-                        <div class="text-[10px] font-700 text-slate-500 uppercase tracking-wider pt-1">Seeks</div>
+                        <div class="text-[10px] font-800 text-[#1C1C1C] uppercase tracking-wider pt-1">Seeks</div>
                         <div class="flex flex-wrap gap-1">
                             {% for s in user.skills if s.type == 'want' %}
                                 {% if loop.index <= 2 %}
-                                <span class="text-[10px] px-2 py-0.5 rounded-md bg-pink-500/10 text-pink-300 border border-pink-500/20 font-500">{{ s.name }}</span>
+                                <span class="text-[10px] px-2 py-0.5 rounded-md bg-[#FFC400] text-[#1C1C1C] border border-[#1C1C1C] font-700">{{ s.name }}</span>
                                 {% endif %}
                             {% endfor %}
                         </div>
@@ -353,8 +353,8 @@
                 </div>
 
                 <!-- Connect Button -->
-                <div class="pt-3 border-t border-slate-200/80">
-                    <a href="{{ url_for('swap.send_swap', user_id=user.id) }}" class="btn-premium magnetic w-full py-2 text-xs font-700 text-center block shadow-md shadow-cyan-500/20">
+                <div class="pt-3 border-t-2 border-[#1C1C1C]">
+                    <a href="{{ url_for('swap.send_swap', user_id=user.id) }}" class="btn-premium magnetic w-full py-2 text-xs font-800 text-center block">
                         Initiate Swap 🤝
                     </a>
                 </div>
@@ -362,8 +362,8 @@
             {% else %}
             <div class="col-span-full glass-card p-10 rounded-3xl text-center space-y-3">
                 <div class="text-4xl">🛰️</div>
-                <div class="font-700 text-base text-slate-900">No active matches found for your current skills</div>
-                <p class="text-xs text-slate-400 max-w-md mx-auto">
+                <div class="font-800 text-base text-[#1C1C1C]">No active matches found for your current skills</div>
+                <p class="text-xs text-[#1C1C1C] opacity-75 max-w-md mx-auto font-500">
                     Add skills you can offer and skills you want to learn above. Our synergy engine updates automatically!
                 </p>
             </div>
@@ -374,32 +374,32 @@
     <!-- =========================================================================
          5. UNIFIED LIVE EXCHANGE CONSOLE (TABS: INCOMING, ACTIVE, OUTBOX)
          ========================================================================= -->
-    <section class="glass-card p-6 sm:p-8 rounded-3xl border border-slate-200/90 bg-white/90 shadow-xl space-y-6">
-        <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-slate-200/80 pb-5">
+    <section class="glass-card p-6 sm:p-8 rounded-3xl space-y-6">
+        <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b-2 border-[#1C1C1C] pb-5">
             <div>
-                <h2 class="text-xl sm:text-2xl font-800 text-slate-900 flex items-center gap-2">
+                <h2 class="text-xl sm:text-2xl font-900 text-[#1C1C1C] flex items-center gap-2">
                     <span>Live Exchange Console</span>
                 </h2>
-                <p class="text-xs text-slate-400">Track pending requests, active workspaces, and session progress.</p>
+                <p class="text-xs text-[#1C1C1C] opacity-75 font-500">Track pending requests, active workspaces, and session progress.</p>
             </div>
 
             <!-- Tab Navigation Buttons -->
-            <div class="flex items-center gap-1.5 p-1 rounded-xl bg-slate-100 border border-slate-200 text-xs">
-                <button type="button" class="exchange-tab-btn active px-3 py-1.5 rounded-lg font-700 flex items-center gap-1.5" onclick="switchExchangeTab('active')">
+            <div class="flex items-center gap-1.5 p-1 rounded-xl bg-[#FFFFFF] border-2 border-[#1C1C1C] text-xs">
+                <button type="button" class="exchange-tab-btn active px-3 py-1.5 rounded-lg font-800 flex items-center gap-1.5" onclick="switchExchangeTab('active')">
                     <span>Active Sessions</span>
-                    <span class="px-1.5 py-0.2 rounded-full bg-emerald-500/20 text-emerald-300 text-[10px]">{{ active_swaps|length }}</span>
+                    <span class="px-1.5 py-0.2 rounded-full bg-[#FFC400] text-[#1C1C1C] border border-[#1C1C1C] text-[10px]">{{ active_swaps|length }}</span>
                 </button>
-                <button type="button" class="exchange-tab-btn px-3 py-1.5 rounded-lg font-700 flex items-center gap-1.5 text-slate-400" onclick="switchExchangeTab('incoming')">
+                <button type="button" class="exchange-tab-btn px-3 py-1.5 rounded-lg font-800 flex items-center gap-1.5" onclick="switchExchangeTab('incoming')">
                     <span>Inbox Requests</span>
                     {% if pending_incoming %}
-                    <span class="px-1.5 py-0.2 rounded-full bg-cyan-500/20 text-cyan-300 text-[10px] animate-pulse">{{ pending_incoming|length }}</span>
+                    <span class="px-1.5 py-0.2 rounded-full bg-[#FFC400] text-[#1C1C1C] border border-[#1C1C1C] text-[10px] animate-pulse">{{ pending_incoming|length }}</span>
                     {% else %}
-                    <span class="px-1.5 py-0.2 rounded-full bg-white/10 text-slate-400 text-[10px]">0</span>
+                    <span class="px-1.5 py-0.2 rounded-full bg-[#FFFFFF] text-[#1C1C1C] border border-[#1C1C1C] text-[10px]">0</span>
                     {% endif %}
                 </button>
-                <button type="button" class="exchange-tab-btn px-3 py-1.5 rounded-lg font-700 flex items-center gap-1.5 text-slate-400" onclick="switchExchangeTab('outbox')">
+                <button type="button" class="exchange-tab-btn px-3 py-1.5 rounded-lg font-800 flex items-center gap-1.5" onclick="switchExchangeTab('outbox')">
                     <span>Sent Outbox</span>
-                    <span class="px-1.5 py-0.2 rounded-full bg-white/10 text-slate-400 text-[10px]">{{ sent_requests|length }}</span>
+                    <span class="px-1.5 py-0.2 rounded-full bg-[#FFFFFF] text-[#1C1C1C] border border-[#1C1C1C] text-[10px]">{{ sent_requests|length }}</span>
                 </button>
             </div>
         </div>
@@ -408,33 +408,33 @@
         <div id="tab-active" class="space-y-3">
             {% for swap in active_swaps %}
             {% set peer = swap.sender if swap.sender_id != current_user.id else swap.receiver %}
-            <div class="p-4 sm:p-5 rounded-2xl bg-slate-50/70 border border-slate-200 shadow-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 hover:border-emerald-500/30 transition-all">
+            <div class="p-4 sm:p-5 rounded-2xl bg-[#FFFFFF] border-2 border-[#1C1C1C] shadow-[0_3px_0_#FFC400] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 transition-all">
                 <div class="flex items-center gap-3.5">
-                    <div class="w-11 h-11 rounded-2xl bg-gradient-to-tr from-emerald-400 to-teal-600 flex items-center justify-center text-white font-800 text-sm shadow-md">
+                    <div class="w-11 h-11 rounded-2xl bg-[#FF4F00] border-2 border-[#1C1C1C] flex items-center justify-center text-[#FFFFFF] font-900 text-sm">
                         {{ peer.username[0]|upper }}
                     </div>
                     <div>
                         <div class="flex items-center gap-2">
-                            <span class="font-700 text-sm text-slate-900">{{ peer.username }}</span>
-                            <span class="px-2 py-0.5 rounded-md text-[10px] font-700 bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Active Workspace</span>
+                            <span class="font-800 text-sm text-[#1C1C1C]">{{ peer.username }}</span>
+                            <span class="px-2 py-0.5 rounded-md text-[10px] font-800 bg-[#FFC400] text-[#1C1C1C] border border-[#1C1C1C]">Active Workspace</span>
                         </div>
-                        <div class="text-xs text-slate-400 mt-0.5">
+                        <div class="text-xs text-[#1C1C1C] opacity-75 mt-0.5 font-500">
                             Connected for reciprocal skill swap • Started {{ swap.accepted_at.strftime('%b %d') if swap.accepted_at else 'recently' }}
                         </div>
                     </div>
                 </div>
 
                 <div class="flex items-center gap-2.5 w-full sm:w-auto">
-                    <a href="{{ url_for('chat.chat_view', swap_id=swap.id) }}" class="btn-premium magnetic px-4 py-2 text-xs font-700 flex-1 sm:flex-none text-center flex items-center justify-center gap-1.5 shadow-md shadow-indigo-500/20">
+                    <a href="{{ url_for('chat.chat_view', swap_id=swap.id) }}" class="btn-premium magnetic px-4 py-2 text-xs font-800 flex-1 sm:flex-none text-center flex items-center justify-center gap-1.5">
                         <span>💬 Open Workspace</span>
                     </a>
-                    <a href="{{ url_for('swap.complete_swap', swap_id=swap.id) }}" class="btn-outline magnetic px-4 py-2 text-xs font-700 flex-1 sm:flex-none text-center border-emerald-500/30 text-emerald-300 hover:bg-emerald-500/15" onclick="return confirm('Complete this session and claim your XP?');">
+                    <a href="{{ url_for('swap.complete_swap', swap_id=swap.id) }}" class="btn-warm magnetic px-4 py-2 text-xs font-800 flex-1 sm:flex-none text-center" onclick="return confirm('Complete this session and claim your XP?');">
                         <span>✅ Mark Done (+XP)</span>
                     </a>
                 </div>
             </div>
             {% else %}
-            <div class="py-10 text-center text-slate-500 text-xs italic border border-dashed border-slate-300 rounded-2xl">
+            <div class="py-10 text-center text-[#1C1C1C] text-xs italic border-2 border-dashed border-[#1C1C1C] rounded-2xl font-600">
                 No active swap workspaces right now. Connect with a peer above to launch your first session!
             </div>
             {% endfor %}
@@ -443,41 +443,41 @@
         <!-- TAB CONTENT 2: INBOX REQUESTS -->
         <div id="tab-incoming" class="space-y-3 hidden">
             {% for req in received_requests %}
-            <div class="p-4 sm:p-5 rounded-2xl bg-slate-50/70 border border-slate-200 shadow-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <div class="p-4 sm:p-5 rounded-2xl bg-[#FFFFFF] border-2 border-[#1C1C1C] shadow-[0_3px_0_#1C1C1C] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                 <div class="flex items-center gap-3.5">
-                    <div class="w-10 h-10 rounded-2xl bg-gradient-premium flex items-center justify-center text-white font-800 text-sm">
+                    <div class="w-10 h-10 rounded-2xl bg-[#FF4F00] border-2 border-[#1C1C1C] flex items-center justify-center text-[#FFFFFF] font-900 text-sm">
                         {{ req.sender.username[0]|upper }}
                     </div>
                     <div>
                         <div class="flex items-center gap-2">
-                            <span class="font-700 text-sm text-slate-900">{{ req.sender.username }}</span>
-                            <span class="text-[10px] text-slate-500 font-500">{{ req.created_at.strftime('%b %d, %H:%M') }}</span>
+                            <span class="font-800 text-sm text-[#1C1C1C]">{{ req.sender.username }}</span>
+                            <span class="text-[10px] text-[#1C1C1C] opacity-75 font-600">{{ req.created_at.strftime('%b %d, %H:%M') }}</span>
                         </div>
-                        <div class="text-xs text-slate-400 mt-0.5">
-                            Status: <span class="capitalize font-600 text-cyan-300">{{ req.status }}</span>
+                        <div class="text-xs text-[#1C1C1C] mt-0.5 font-600">
+                            Status: <span class="capitalize font-800 text-[#FF4F00]">{{ req.status }}</span>
                         </div>
                     </div>
                 </div>
 
                 <div class="flex items-center gap-2 w-full sm:w-auto">
                     {% if req.status == 'pending' %}
-                    <a href="{{ url_for('swap.accept_swap', swap_id=req.id) }}" class="px-4 py-2 rounded-xl text-xs font-700 bg-emerald-500/20 text-emerald-300 hover:bg-emerald-500/30 border border-emerald-500/30 transition-all flex-1 sm:flex-none text-center">
+                    <a href="{{ url_for('swap.accept_swap', swap_id=req.id) }}" class="px-4 py-2 rounded-xl text-xs font-800 bg-[#FFC400] text-[#1C1C1C] hover:bg-[#FF4F00] hover:text-[#FFFFFF] border-2 border-[#1C1C1C] transition-all flex-1 sm:flex-none text-center">
                         ✓ Accept Swap
                     </a>
-                    <a href="{{ url_for('swap.reject_swap', swap_id=req.id) }}" class="px-3 py-2 rounded-xl text-xs font-700 bg-red-500/10 text-red-400 hover:bg-red-500/20 border border-red-500/20 transition-all" title="Decline Request">
+                    <a href="{{ url_for('swap.reject_swap', swap_id=req.id) }}" class="px-3 py-2 rounded-xl text-xs font-800 bg-[#1C1C1C] text-[#FFFFFF] hover:bg-[#FF4F00] border-2 border-[#1C1C1C] transition-all" title="Decline Request">
                         ✕
                     </a>
                     {% elif req.status == 'accepted' %}
-                    <a href="{{ url_for('chat.chat_view', swap_id=req.id) }}" class="btn-premium px-4 py-2 text-xs font-700">
+                    <a href="{{ url_for('chat.chat_view', swap_id=req.id) }}" class="btn-premium px-4 py-2 text-xs font-800">
                         💬 Chat
                     </a>
                     {% else %}
-                    <span class="text-xs text-slate-500 uppercase font-700">{{ req.status }}</span>
+                    <span class="text-xs text-[#1C1C1C] uppercase font-800">{{ req.status }}</span>
                     {% endif %}
                 </div>
             </div>
             {% else %}
-            <div class="py-10 text-center text-slate-500 text-xs italic border border-dashed border-slate-300 rounded-2xl">
+            <div class="py-10 text-center text-[#1C1C1C] text-xs italic border-2 border-dashed border-[#1C1C1C] rounded-2xl font-600">
                 No incoming swap requests.
             </div>
             {% endfor %}
@@ -486,39 +486,39 @@
         <!-- TAB CONTENT 3: OUTBOX REQUESTS -->
         <div id="tab-outbox" class="space-y-3 hidden">
             {% for req in sent_requests %}
-            <div class="p-4 sm:p-5 rounded-2xl bg-slate-50/70 border border-slate-200 shadow-xs flex items-center justify-between gap-4">
+            <div class="p-4 sm:p-5 rounded-2xl bg-[#FFFFFF] border-2 border-[#1C1C1C] shadow-[0_3px_0_#1C1C1C] flex items-center justify-between gap-4">
                 <div class="flex items-center gap-3.5">
-                    <div class="w-10 h-10 rounded-2xl bg-white/10 flex items-center justify-center text-white font-800 text-sm">
+                    <div class="w-10 h-10 rounded-2xl bg-[#FFC400] border-2 border-[#1C1C1C] flex items-center justify-center text-[#1C1C1C] font-900 text-sm">
                         {{ req.receiver.username[0]|upper }}
                     </div>
                     <div>
-                        <div class="font-700 text-sm text-slate-900">{{ req.receiver.username }}</div>
-                        <div class="text-xs text-slate-500 mt-0.5">Sent on {{ req.created_at.strftime('%b %d, %H:%M') }}</div>
+                        <div class="font-800 text-sm text-[#1C1C1C]">{{ req.receiver.username }}</div>
+                        <div class="text-xs text-[#1C1C1C] opacity-75 mt-0.5 font-500">Sent on {{ req.created_at.strftime('%b %d, %H:%M') }}</div>
                     </div>
                 </div>
 
                 <div>
                     {% if req.status == 'pending' %}
-                    <span class="px-2.5 py-1 rounded-lg text-xs font-700 bg-amber-500/10 text-amber-300 border border-amber-500/20">
+                    <span class="px-2.5 py-1 rounded-lg text-xs font-800 bg-[#FFC400] text-[#1C1C1C] border-2 border-[#1C1C1C]">
                         ⏳ Pending Peer Review
                     </span>
                     {% elif req.status == 'accepted' %}
-                    <a href="{{ url_for('chat.chat_view', swap_id=req.id) }}" class="px-3 py-1.5 rounded-lg text-xs font-700 bg-cyan-500/20 text-cyan-300 border border-cyan-500/30">
+                    <a href="{{ url_for('chat.chat_view', swap_id=req.id) }}" class="px-3 py-1.5 rounded-lg text-xs font-800 bg-[#FF4F00] text-[#FFFFFF] border-2 border-[#1C1C1C]">
                         💬 Open Chat
                     </a>
                     {% elif req.status == 'completed' %}
-                    <span class="px-2.5 py-1 rounded-lg text-xs font-700 bg-emerald-500/10 text-emerald-300 border border-emerald-500/20">
+                    <span class="px-2.5 py-1 rounded-lg text-xs font-800 bg-[#FFC400] text-[#1C1C1C] border-2 border-[#1C1C1C]">
                         ✅ Completed (+{{ 50 }} XP)
                     </span>
                     {% else %}
-                    <span class="px-2.5 py-1 rounded-lg text-xs font-700 bg-red-500/10 text-red-400 border border-red-500/20">
+                    <span class="px-2.5 py-1 rounded-lg text-xs font-800 bg-[#1C1C1C] text-[#FFFFFF] border-2 border-[#1C1C1C]">
                         Declined
                     </span>
                     {% endif %}
                 </div>
             </div>
             {% else %}
-            <div class="py-10 text-center text-slate-500 text-xs italic border border-dashed border-slate-300 rounded-2xl">
+            <div class="py-10 text-center text-[#1C1C1C] text-xs italic border-2 border-dashed border-[#1C1C1C] rounded-2xl font-600">
                 You haven't sent any swap requests yet. Browse the Discover Zone to connect!
             </div>
             {% endfor %}
@@ -526,18 +526,18 @@
     </section>
 
     <!-- =========================================================================
-         6. HOLOGRAPHIC TROPHY HALL & BADGE CODEX
+         6. TROPHY HALL & BADGE CODEX
          ========================================================================= -->
-    <section class="glass-card p-6 sm:p-8 rounded-3xl border border-slate-200/90 bg-white/90 shadow-xl space-y-6">
+    <section class="glass-card p-6 sm:p-8 rounded-3xl space-y-6">
         <div class="flex items-center justify-between">
             <div>
-                <h2 class="text-xl sm:text-2xl font-800 text-slate-900 flex items-center gap-2">
-                    <span>Holographic Trophy Hall</span>
-                    <span class="text-xs px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30 font-700">
+                <h2 class="text-xl sm:text-2xl font-900 text-[#1C1C1C] flex items-center gap-2">
+                    <span>Trophy Hall</span>
+                    <span class="text-xs px-2.5 py-0.5 rounded-full bg-[#FFC400] text-[#1C1C1C] border-2 border-[#1C1C1C] font-800">
                         {{ current_user.badges|length }} Unlocked
                     </span>
                 </h2>
-                <p class="text-xs text-slate-400">Verifiable milestone credentials stamped on your profile.</p>
+                <p class="text-xs text-[#1C1C1C] opacity-75 font-500">Verifiable milestone credentials stamped on your profile.</p>
             </div>
         </div>
 
@@ -545,16 +545,16 @@
             {% for ub in current_user.badges %}
             <div class="badge-pedestal p-4 rounded-2xl text-center space-y-2 group cursor-pointer"
                  title="{{ ub.badge.description }} (Earned {{ ub.earned_at.strftime('%b %d, %Y') if ub.earned_at else 'recently' }})">
-                <div class="text-3xl sm:text-4xl filter drop-shadow-[0_0_12px_rgba(251,191,36,0.3)] group-hover:scale-125 transition-transform duration-300">
+                <div class="text-3xl sm:text-4xl group-hover:scale-125 transition-transform duration-300">
                     {{ ub.badge.icon }}
                 </div>
                 <div>
-                    <div class="font-700 text-xs text-slate-800 group-hover:text-amber-600 transition-colors">{{ ub.badge.name }}</div>
-                    <div class="text-[10px] text-slate-500 line-clamp-1 mt-0.5">{{ ub.badge.description }}</div>
+                    <div class="font-800 text-xs text-[#1C1C1C] transition-colors">{{ ub.badge.name }}</div>
+                    <div class="text-[10px] text-[#1C1C1C] opacity-75 line-clamp-1 mt-0.5 font-500">{{ ub.badge.description }}</div>
                 </div>
             </div>
             {% else %}
-            <div class="col-span-full py-8 text-center text-slate-500 text-xs italic border border-dashed border-slate-300 rounded-2xl">
+            <div class="col-span-full py-8 text-center text-[#1C1C1C] text-xs italic border-2 border-dashed border-[#1C1C1C] rounded-2xl font-600">
                 Complete your first verified swap to unlock your inaugural badge in the Trophy Hall! 🏆
             </div>
             {% endfor %}
@@ -567,7 +567,6 @@
      INTERACTIVE DASHBOARD CONTROLLERS
      ========================================================================= -->
 <script>
-// Tab Switcher for Live Exchange Console
 function switchExchangeTab(tabName) {
     document.querySelectorAll('.exchange-tab-btn').forEach(btn => btn.classList.remove('active'));
     document.getElementById('tab-active').classList.add('hidden');
@@ -586,7 +585,6 @@ function switchExchangeTab(tabName) {
     }
 }
 
-// Magnetic Buttons on Dashboard
 document.querySelectorAll('.magnetic').forEach(btn => {
     btn.addEventListener('mousemove', (e) => {
         const rect = btn.getBoundingClientRect();

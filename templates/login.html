@@ -57,51 +57,51 @@
 
         <!-- Card -->
         <div class="glass-card radial-glow p-6 sm:p-10 rounded-3xl space-y-7 card-shine"
-             style="box-shadow: var(--shadow-lg), var(--shadow-indigo);">
+             style="box-shadow: var(--shadow-lg);">
 
             <!-- Header -->
             <div class="text-center space-y-2">
-                <div class="text-4xl mb-2">👋</div>
-                <h1 class="text-3xl font-800">Welcome Back</h1>
-                <p class="text-slate-400 text-sm">Sign in to continue your learning journey</p>
+                <div class="w-14 h-14 mx-auto rounded-2xl bg-[#FFC400] border-2 border-[#1C1C1C] flex items-center justify-center text-3xl mb-2 shadow-[0_3px_0_#1C1C1C]">👋</div>
+                <h1 class="text-3xl font-900 text-[#1C1C1C]">Welcome Back</h1>
+                <p class="text-[#1C1C1C] opacity-75 text-sm font-500">Sign in to continue your learning journey</p>
             </div>
 
             <form method="POST" class="space-y-4" id="loginForm">
                 {{ form.csrf_token }}
 
-                <div id="login-errors" class="hidden text-sm text-red-400 bg-red-400/10 p-3.5 rounded-xl border border-red-400/20"></div>
+                <div id="login-errors" class="hidden text-sm text-[#FFFFFF] bg-[#FF4F00] p-3.5 rounded-xl border-2 border-[#1C1C1C] font-700"></div>
 
                 <div class="space-y-1">
-                    <label class="text-xs font-700 text-slate-400 uppercase tracking-wider">Email</label>
+                    <label class="text-xs font-800 text-[#1C1C1C] uppercase tracking-wider">Email</label>
                     <input type="email" name="email" required
                            placeholder="you@example.com"
                            class="form-input">
                     {% if form.email.errors %}
                         {% for err in form.email.errors %}
-                            <p class="text-xs text-red-400 mt-1">⚠ {{ err }}</p>
+                            <p class="text-xs text-[#FF4F00] font-700 mt-1">⚠ {{ err }}</p>
                         {% endfor %}
                     {% endif %}
                 </div>
 
                 <div class="space-y-1">
-                    <label class="text-xs font-700 text-slate-400 uppercase tracking-wider">Password</label>
+                    <label class="text-xs font-800 text-[#1C1C1C] uppercase tracking-wider">Password</label>
                     <div class="relative">
                         <input type="password" id="login-password" name="password" required
                                placeholder="••••••••"
                                class="form-input w-full pr-10">
-                        <button type="button" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white" onclick="togglePassword('login-password', this)">
+                        <button type="button" class="absolute right-3 top-1/2 -translate-y-1/2 text-[#1C1C1C] hover:text-[#FF4F00]" onclick="togglePassword('login-password', this)">
                             👁️
                         </button>
                     </div>
                     {% if form.password.errors %}
                         {% for err in form.password.errors %}
-                            <p class="text-xs text-red-400 mt-1">⚠ {{ err }}</p>
+                            <p class="text-xs text-[#FF4F00] font-700 mt-1">⚠ {{ err }}</p>
                         {% endfor %}
                     {% endif %}
                 </div>
 
                 <div class="flex justify-end pt-1">
-                    <a href="{{ url_for('auth.reset_password_request') }}" class="text-xs text-amber-400 hover:text-amber-300 transition-colors font-600">
+                    <a href="{{ url_for('auth.reset_password_request') }}" class="text-xs text-[#FF4F00] hover:text-[#1C1C1C] transition-colors font-700">
                         Forgot Password?
                     </a>
                 </div>
@@ -113,9 +113,9 @@
 
             <div class="divider"></div>
 
-            <p class="text-center text-sm text-slate-400">
+            <p class="text-center text-sm text-[#1C1C1C] font-500">
                 Don't have an account?
-                <a href="{{ url_for('auth.register') }}" class="text-cyan-400 hover:text-cyan-300 font-600 transition-colors ml-1">
+                <a href="{{ url_for('auth.register') }}" class="text-[#FF4F00] hover:underline font-800 transition-colors ml-1">
                     Create one free →
                 </a>
             </p>
