@@ -58,7 +58,7 @@ def upgrade():
     swap_columns = [col['name'] for col in inspector.get_columns('swap_request')]
     with op.batch_alter_table('swap_request', schema=None) as batch_op:
         if 'credits_settled' not in swap_columns:
-            batch_op.add_column(sa.Column('credits_settled', sa.Boolean(), nullable=True, server_default=sa.text('0')))
+            batch_op.add_column(sa.Column('credits_settled', sa.Boolean(), nullable=True, server_default=sa.false()))
         if 'session_notes' not in swap_columns:
             batch_op.add_column(sa.Column('session_notes', sa.Text(), nullable=True))
 

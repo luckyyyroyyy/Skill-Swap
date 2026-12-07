@@ -32,7 +32,7 @@ def upgrade():
     skill_cols = [c["name"] for c in inspector.get_columns("skill")]
     with op.batch_alter_table("skill", schema=None) as batch_op:
         if "is_verified" not in skill_cols:
-            batch_op.add_column(sa.Column("is_verified", sa.Boolean(), nullable=True, server_default=sa.text("0")))
+            batch_op.add_column(sa.Column("is_verified", sa.Boolean(), nullable=True, server_default=sa.false()))
         if "verified_score" not in skill_cols:
             batch_op.add_column(sa.Column("verified_score", sa.Integer(), nullable=True))
 
@@ -40,9 +40,9 @@ def upgrade():
     swap_cols = [c["name"] for c in inspector.get_columns("swap_request")]
     with op.batch_alter_table("swap_request", schema=None) as batch_op:
         if "sender_confirmed" not in swap_cols:
-            batch_op.add_column(sa.Column("sender_confirmed", sa.Boolean(), nullable=True, server_default=sa.text("0")))
+            batch_op.add_column(sa.Column("sender_confirmed", sa.Boolean(), nullable=True, server_default=sa.false()))
         if "receiver_confirmed" not in swap_cols:
-            batch_op.add_column(sa.Column("receiver_confirmed", sa.Boolean(), nullable=True, server_default=sa.text("0")))
+            batch_op.add_column(sa.Column("receiver_confirmed", sa.Boolean(), nullable=True, server_default=sa.false()))
         if "sandbox_code" not in swap_cols:
             batch_op.add_column(sa.Column("sandbox_code", sa.Text(), nullable=True))
         if "sandbox_language" not in swap_cols:
