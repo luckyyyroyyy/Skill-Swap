@@ -891,8 +891,9 @@ class TestAdvancedFeatures:
         )
 
         cb_res = test_client.get(f"/auth/google/callback?code=abc123&state={state}")
-        assert cb_res.status_code == 302
-        assert "/dashboard" in cb_res.headers["Location"]
+        assert cb_res.status_code == 200
+        assert b"playAppleAnimation" in cb_res.data
+        assert b"/dashboard" in cb_res.data
 
         with app.app_context():
             u = User.query.filter_by(email="alice.google@example.com").first()
@@ -901,17 +902,11 @@ class TestAdvancedFeatures:
             assert u.profile_pic == "https://lh3.googleusercontent.com/alice-avatar.jpg"
             uname = u.username
 
-        # Dashboard and Profile both render the Google picture, trigger calligraphy animation once, and hide Explore
+        # Dashboard and Profile both render the Google picture, and Explore is hidden
         dash_res = test_client.get("/dashboard")
         assert dash_res.status_code == 200
         assert b"https://lh3.googleusercontent.com/alice-avatar.jpg" in dash_res.data
-        assert b"playAppleAnimation" in dash_res.data
         assert b">Explore<" not in dash_res.data
-
-        # Subsequent dashboard load should NOT replay the one-time welcome animation
-        dash_res2 = test_client.get("/dashboard")
-        assert dash_res2.status_code == 200
-        assert b"playAppleAnimation" not in dash_res2.data
 
         prof_res = test_client.get(f"/profile/{uname}")
         assert prof_res.status_code == 200

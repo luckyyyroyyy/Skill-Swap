@@ -62,6 +62,11 @@ function playAppleAnimation(displayName, redirectUrl) {
         return;
     }
 
+    // Hoist overlay directly onto <body> so parent <main> transform/opacity never clips it
+    if (overlay.parentElement !== document.body) {
+        document.body.appendChild(overlay);
+    }
+
     if (activeAppleAnim) {
         cancelAnimationFrame(activeAppleAnim);
     }

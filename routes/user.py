@@ -9,7 +9,6 @@ from flask import (
     flash,
     current_app,
     request,
-    session,
 )
 from flask_login import login_required, current_user
 from werkzeug.utils import secure_filename
@@ -85,7 +84,6 @@ def dashboard():
     rings_count = len(find_swap_rings(current_user, limit=10))
     open_bounties_count = SkillBounty.query.filter_by(status="open").count()
     upcoming_workshops_count = Workshop.query.filter_by(status="upcoming").count()
-    welcome_anim_name = session.pop("play_welcome_anim", None)
 
     return render_template(
         "dashboard.html",
@@ -106,7 +104,6 @@ def dashboard():
         rings_count=rings_count,
         open_bounties_count=open_bounties_count,
         upcoming_workshops_count=upcoming_workshops_count,
-        welcome_anim_name=welcome_anim_name,
     )
 
 
