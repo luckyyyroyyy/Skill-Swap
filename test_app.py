@@ -1,5 +1,8 @@
+import os
+os.environ["FLASK_ENV"] = "testing"
+os.environ["DATABASE_URL"] = "sqlite:///:memory:"
+
 import pytest
-import os  # noqa: F401
 from app import app, db
 from models import (  # noqa: F401
     User,
@@ -11,6 +14,13 @@ from models import (  # noqa: F401
     Notification,
     ChatMessage,
     SkillEndorsement,
+    SwapRing,
+    SwapRingMember,
+    CreditTransaction,
+    SkillBounty,
+    SkillAssessment,
+    Workshop,
+    WorkshopEnrollment,
 )
 from werkzeug.security import generate_password_hash
 from datetime import datetime, timedelta
@@ -20,9 +30,15 @@ from config import config
 @pytest.fixture
 def test_client():
     """Create a test client for the app."""
+    from extensions import limiter, cache
+
     app.config.from_object(config["testing"])
+    limiter.enabled = False
 
     with app.app_context():
+        assert ":memory:" in str(db.engine.url), f"Refusing to run tests on {db.engine.url}"
+        db.session.remove()
+        cache.clear()
         # Clear database to prevent unique constraint failures
         db.drop_all()
         db.create_all()
@@ -509,6 +525,440 @@ class TestRoadmapInnovations:
             endorsements = SkillEndorsement.query.filter_by(skill_id=skill_id).all()
             assert len(endorsements) == 1
             assert endorsements[0].endorser_id == test_user.id
+
+
+class TestAdvancedFeatures:
+    """Comprehensive tests for all 6 flagship advanced SkillSwap features."""
+
+    def test_swap_ring_discovery_and_completion(self, test_client, test_user, test_user2):
+        """Test 3-way directed graph Swap Ring discovery, propose, accept, and completion settlement."""
+        from utils import find_swap_rings
+
+        with app.app_context():
+            u3 = User(
+                username="charlie3way",
+                email="charlie@example.com",
+                password=generate_password_hash("testpassword123"),
+                credits=3,
+            )
+            db.session.add(u3)
+            db.session.flush()
+            u3_id = u3.id
+
+            # A offers Python, wants Design
+            # B offers Design, wants Music
+            # C offers Music, wants Python
+            db.session.add_all([
+                Skill(name="Python", category="Programming", type="offer", proficiency_level="Expert", user_id=test_user.id),
+                Skill(name="Design", category="Design", type="want", proficiency_level="Beginner", user_id=test_user.id),
+                Skill(name="Design", category="Design", type="offer", proficiency_level="Expert", user_id=test_user2.id),
+                Skill(name="Music", category="Music", type="want", proficiency_level="Beginner", user_id=test_user2.id),
+                Skill(name="Music", category="Music", type="offer", proficiency_level="Expert", user_id=u3_id),
+                Skill(name="Python", category="Programming", type="want", proficiency_level="Beginner", user_id=u3_id),
+            ])
+            db.session.commit()
+
+            u1 = db.session.get(User, test_user.id)
+            rings = find_swap_rings(u1)
+            assert len(rings) >= 1
+
+        # A proposes ring
+        test_client.post("/login", data={"email": "test@example.com", "password": "testpassword123"})
+        res = test_client.post(
+            "/rings/propose",
+            data={
+                "b_id": test_user2.id,
+                "c_id": u3_id,
+                "skill_ab": "Design",
+                "skill_bc": "Music",
+                "skill_ca": "Python",
+                "synergy_score": 92,
+            },
+            follow_redirects=True,
+        )
+        assert res.status_code == 200
+
+        with app.app_context():
+            ring = SwapRing.query.first()
+            assert ring is not None
+            ring_id = ring.id
+            assert ring.status == "proposed"
+
+        # B accepts
+        test_client.get("/logout")
+        test_client.post("/login", data={"email": "test2@example.com", "password": "testpassword123"})
+        test_client.post(f"/rings/{ring_id}/respond", data={"action": "accept"}, follow_redirects=True)
+
+        # C accepts -> becomes active
+        test_client.get("/logout")
+        test_client.post("/login", data={"email": "charlie@example.com", "password": "testpassword123"})
+        test_client.post(f"/rings/{ring_id}/respond", data={"action": "accept"}, follow_redirects=True)
+
+        with app.app_context():
+            ring = db.session.get(SwapRing, ring_id)
+            assert ring.status == "active"
+
+        # All 3 members confirm complete -> settles +2 credits each
+        test_client.post(f"/rings/{ring_id}/complete", follow_redirects=True)
+        test_client.get("/logout")
+        test_client.post("/login", data={"email": "test2@example.com", "password": "testpassword123"})
+        test_client.post(f"/rings/{ring_id}/complete", follow_redirects=True)
+        test_client.get("/logout")
+        test_client.post("/login", data={"email": "test@example.com", "password": "testpassword123"})
+        test_client.post(f"/rings/{ring_id}/complete", follow_redirects=True)
+
+        with app.app_context():
+            ring = db.session.get(SwapRing, ring_id)
+            assert ring.status == "completed"
+            assert db.session.get(User, test_user.id).credits == 5
+            assert db.session.get(User, test_user2.id).credits == 5
+            assert db.session.get(User, u3_id).credits == 5
+
+    def test_bounty_escrow_claim_complete_and_cancel(self, test_client, test_user, test_user2):
+        """Test Time-Bank escrow deduction, claim/payout, and cancellation refund."""
+        test_client.post("/login", data={"email": "test@example.com", "password": "testpassword123"})
+
+        # Create bounty worth 2 credits -> creator balance 3 -> 1
+        res = test_client.post(
+            "/bounties/create",
+            data={
+                "title": "Debug Flask SQLAlchemy Query",
+                "description": "Need help fixing N+1 query latency.",
+                "category": "Programming",
+                "reward_credits": 2,
+            },
+            follow_redirects=True,
+        )
+        assert res.status_code == 200
+
+        with app.app_context():
+            u1 = db.session.get(User, test_user.id)
+            assert u1.credits == 1
+            bounty = SkillBounty.query.filter_by(title="Debug Flask SQLAlchemy Query").first()
+            assert bounty is not None
+            b1_id = bounty.id
+
+        # Create & cancel another 1-credit bounty -> refund 1 credit
+        test_client.post(
+            "/bounties/create",
+            data={
+                "title": "Cancelable Task",
+                "description": "Will cancel this right away.",
+                "category": "Design",
+                "reward_credits": 1,
+            },
+            follow_redirects=True,
+        )
+        with app.app_context():
+            b2 = SkillBounty.query.filter_by(title="Cancelable Task").first()
+            b2_id = b2.id
+            assert db.session.get(User, test_user.id).credits == 0
+
+        test_client.post(f"/bounties/{b2_id}/cancel", follow_redirects=True)
+        with app.app_context():
+            assert db.session.get(User, test_user.id).credits == 1
+            assert db.session.get(SkillBounty, b2_id).status == "cancelled"
+
+        # User2 claims b1 and User1 completes payout -> User2 gets +2 credits
+        test_client.get("/logout")
+        test_client.post("/login", data={"email": "test2@example.com", "password": "testpassword123"})
+        test_client.post(f"/bounties/{b1_id}/claim", follow_redirects=True)
+
+        test_client.get("/logout")
+        test_client.post("/login", data={"email": "test@example.com", "password": "testpassword123"})
+        test_client.post(f"/bounties/{b1_id}/complete", follow_redirects=True)
+
+        with app.app_context():
+            b1 = db.session.get(SkillBounty, b1_id)
+            assert b1.status == "completed"
+            u2 = db.session.get(User, test_user2.id)
+            assert u2.credits == 5
+            tx = CreditTransaction.query.filter_by(user_id=u2.id, tx_type="bounty_payout").first()
+            assert tx is not None and tx.amount == 2
+
+    def test_skill_verification_quiz_pass_and_fail(self, test_client, test_user):
+        """Test timed assessment pass awards Verified badge + XP."""
+        from utils import get_assessment_questions
+
+        with app.app_context():
+            skill = Skill(
+                name="Flask APIs",
+                category="Programming",
+                type="offer",
+                proficiency_level="Expert",
+                user_id=test_user.id,
+            )
+            db.session.add(skill)
+            db.session.commit()
+            skill_id = skill.id
+
+        questions = get_assessment_questions("Programming")
+        test_client.post("/login", data={"email": "test@example.com", "password": "testpassword123"})
+
+        get_res = test_client.get(f"/verify_skill/{skill_id}")
+        assert get_res.status_code == 200
+
+        # Submit wrong answers -> fails
+        wrong_payload = {f"q_{i}": (q["answer"] + 1) % 4 for i, q in enumerate(questions)}
+        test_client.post(f"/verify_skill/{skill_id}", data=wrong_payload, follow_redirects=True)
+        with app.app_context():
+            assert db.session.get(Skill, skill_id).is_verified is False
+
+        # Submit correct answers -> passes
+        right_payload = {f"q_{i}": q["answer"] for i, q in enumerate(questions)}
+        test_client.post(f"/verify_skill/{skill_id}", data=right_payload, follow_redirects=True)
+        with app.app_context():
+            sk = db.session.get(Skill, skill_id)
+            assert sk.is_verified is True
+            assert sk.verified_score == 100
+            assert SkillAssessment.query.filter_by(skill_id=skill_id, passed=True).count() == 1
+
+    def test_group_workshop_lifecycle(self, test_client, test_user, test_user2):
+        """Test hosting, enrolling with credit escrow, launching room, and pooled payout."""
+        test_client.post("/login", data={"email": "test@example.com", "password": "testpassword123"})
+        sched = (datetime.utcnow() + timedelta(days=1)).strftime("%Y-%m-%dT%H:%M")
+        res = test_client.post(
+            "/workshops/create",
+            data={
+                "title": "System Design Sprint",
+                "description": "Live architecture whiteboard session.",
+                "category": "Programming",
+                "scheduled_at": sched,
+                "max_seats": 5,
+                "credit_cost": 2,
+            },
+            follow_redirects=True,
+        )
+        assert res.status_code == 200
+
+        with app.app_context():
+            ws = Workshop.query.filter_by(title="System Design Sprint").first()
+            assert ws is not None
+            ws_id = ws.id
+
+        # User2 enrolls (-2 credits) and enters workshop room
+        test_client.get("/logout")
+        test_client.post("/login", data={"email": "test2@example.com", "password": "testpassword123"})
+        test_client.post(f"/workshops/{ws_id}/enroll", follow_redirects=True)
+        room_res = test_client.get(f"/workshops/{ws_id}/room")
+        assert room_res.status_code == 200
+
+        with app.app_context():
+            assert db.session.get(User, test_user2.id).credits == 1
+
+        # Host completes workshop -> collects 2 pooled credits
+        test_client.get("/logout")
+        test_client.post("/login", data={"email": "test@example.com", "password": "testpassword123"})
+        test_client.post(f"/workshops/{ws_id}/complete", follow_redirects=True)
+
+        with app.app_context():
+            assert db.session.get(Workshop, ws_id).status == "completed"
+            assert db.session.get(User, test_user.id).credits == 5
+
+    def test_multi_axis_rubric_and_certificate(self, test_client, test_user, test_user2):
+        """Test 4-axis rubric submission and public verifiable SHA-256 certificate route."""
+        test_client.post("/login", data={"email": "test@example.com", "password": "testpassword123"})
+        test_client.post(
+            f"/submit_review/{test_user2.id}",
+            data={
+                "rating": 5,
+                "clarity_rating": 5,
+                "practicality_rating": 4,
+                "communication_rating": 5,
+                "punctuality_rating": 5,
+                "comment": "Crystal clear teaching!",
+            },
+            follow_redirects=True,
+        )
+
+        cert_res = test_client.get("/certificate/testuser2")
+        assert cert_res.status_code == 200
+        assert b"Official SkillSwap Transcript" in cert_res.data
+        assert b"Credential ID:" in cert_res.data
+
+        # Verify profile renders cleanly both with reviews (testuser2) and without reviews (testuser)
+        prof_with = test_client.get("/profile/testuser2")
+        assert prof_with.status_code == 200
+        assert b"Clarity" in prof_with.data
+        prof_empty = test_client.get("/profile/testuser")
+        assert prof_empty.status_code == 200
+
+    def test_discover_filters_and_workspace_studio_endpoints(self, test_client, test_user, test_user2):
+        """Test Discover query/proficiency/grid filters and Workspace code/whiteboard/syllabus/dual signoff."""
+        with app.app_context():
+            db.session.add(Skill(name="Python", category="Programming", type="want", proficiency_level="Beginner", user_id=test_user.id))
+            db.session.add(Skill(name="Python", category="Programming", type="offer", proficiency_level="Expert", user_id=test_user2.id))
+            swap = SwapRequest(sender_id=test_user.id, receiver_id=test_user2.id, status="accepted")
+            db.session.add(swap)
+            db.session.commit()
+            swap_id = swap.id
+
+        test_client.post("/login", data={"email": "test@example.com", "password": "testpassword123"})
+
+        disc_res = test_client.get("/discover?q=Python&proficiency=Expert&view=grid")
+        assert disc_res.status_code == 200
+        assert b"testuser2" in disc_res.data
+
+        # Save code snapshot
+        code_res = test_client.post(
+            f"/workspace/{swap_id}/save_code",
+            json={"code": "print('hello swap')", "language": "python"},
+        )
+        assert code_res.status_code == 200
+
+        # Save whiteboard strokes
+        wb_res = test_client.post(
+            f"/workspace/{swap_id}/save_whiteboard",
+            json={"strokes": [{"color": "#FF4F00", "width": 3, "points": [{"x": 0.1, "y": 0.1}, {"x": 0.4, "y": 0.4}]}]},
+        )
+        assert wb_res.status_code == 200
+
+        # Toggle milestone + add custom milestone
+        m_res = test_client.post(
+            f"/workspace/{swap_id}/toggle_milestone",
+            json={"title": "Deploy Flask App"},
+        )
+        assert m_res.status_code == 200
+        assert any(m["title"] == "Deploy Flask App" for m in m_res.get_json()["milestones"])
+
+        # Dual-confirmation signoff
+        test_client.post(f"/workspace/{swap_id}/confirm_signoff", follow_redirects=True)
+        with app.app_context():
+            sw = db.session.get(SwapRequest, swap_id)
+            assert sw.sender_confirmed is True
+            assert sw.status == "accepted"
+
+        test_client.get("/logout")
+        test_client.post("/login", data={"email": "test2@example.com", "password": "testpassword123"})
+        test_client.post(f"/workspace/{swap_id}/confirm_signoff", follow_redirects=True)
+
+        with app.app_context():
+            sw = db.session.get(SwapRequest, swap_id)
+            assert sw.receiver_confirmed is True
+            assert sw.status == "completed"
+            assert sw.credits_settled is True
+
+    def test_google_signup_and_oauth_flow(self, test_client, monkeypatch):
+        """Test Sign up with Google button, unconfigured fallback, and OAuth 2.0 callback signup."""
+        reg_res = test_client.get("/register")
+        assert reg_res.status_code == 200
+        assert b"Sign up with Google" in reg_res.data
+
+        login_res = test_client.get("/login")
+        assert login_res.status_code == 200
+        assert b"Continue with Google" in login_res.data
+
+        # Unconfigured OAuth redirects cleanly back to register with warning
+        app.config["GOOGLE_CLIENT_ID"] = ""
+        app.config["GOOGLE_CLIENT_SECRET"] = ""
+        unconf_res = test_client.get("/auth/google?source=register")
+        assert unconf_res.status_code == 302
+        assert "/register" in unconf_res.headers["Location"]
+
+        # Configured OAuth redirects to accounts.google.com and creates user on callback
+        app.config["GOOGLE_CLIENT_ID"] = "mock-client-id"
+        app.config["GOOGLE_CLIENT_SECRET"] = "mock-client-secret"
+
+        auth_res = test_client.get("/auth/google?source=register")
+        assert auth_res.status_code == 302
+        assert "accounts.google.com/o/oauth2/v2/auth" in auth_res.headers["Location"]
+
+        with test_client.session_transaction() as sess:
+            state = sess["google_oauth_state"]
+
+        class MockResp:
+            def __init__(self, payload):
+                self._payload = payload
+
+            def raise_for_status(self):
+                pass
+
+            def json(self):
+                return self._payload
+
+        monkeypatch.setattr(
+            "routes.auth.http_requests.post",
+            lambda *args, **kwargs: MockResp({"access_token": "mock-token"}),
+        )
+        monkeypatch.setattr(
+            "routes.auth.http_requests.get",
+            lambda *args, **kwargs: MockResp({
+                "email": "alice.google@example.com",
+                "email_verified": True,
+                "name": "Alice Google",
+                "picture": "https://lh3.googleusercontent.com/alice-avatar.jpg",
+            }),
+        )
+
+        cb_res = test_client.get(f"/auth/google/callback?code=abc123&state={state}")
+        assert cb_res.status_code == 302
+        assert "/dashboard" in cb_res.headers["Location"]
+
+        with app.app_context():
+            u = User.query.filter_by(email="alice.google@example.com").first()
+            assert u is not None
+            assert u.username.isalpha()
+            assert u.profile_pic == "https://lh3.googleusercontent.com/alice-avatar.jpg"
+            uname = u.username
+
+        # Dashboard and Profile both render the Google picture, and Explore is hidden/redirected when logged in
+        dash_res = test_client.get("/dashboard")
+        assert dash_res.status_code == 200
+        assert b"https://lh3.googleusercontent.com/alice-avatar.jpg" in dash_res.data
+        assert b">Explore<" not in dash_res.data
+
+        prof_res = test_client.get(f"/profile/{uname}")
+        assert prof_res.status_code == 200
+        assert b"https://lh3.googleusercontent.com/alice-avatar.jpg" in prof_res.data
+
+        landing_logged_in = test_client.get("/")
+        assert landing_logged_in.status_code == 302
+        assert "/dashboard" in landing_logged_in.headers["Location"]
+
+    def test_healthcheck_security_headers_and_proxy(self, test_client):
+        """Test production /health endpoint, security headers, and ProxyFix headers."""
+        res = test_client.get("/health", headers={"X-Forwarded-Proto": "https"})
+        assert res.status_code == 200
+        payload = res.get_json()
+        assert payload["status"] == "ok"
+        assert payload["database"] == "ok"
+        assert payload["cache"] == "SimpleCache"
+        assert "worker_pid" in payload
+        assert "instance" in payload
+        assert res.headers.get("X-Content-Type-Options") == "nosniff"
+        assert res.headers.get("X-Frame-Options") == "SAMEORIGIN"
+        assert res.headers.get("Referrer-Policy") == "strict-origin-when-cross-origin"
+
+        # Static asset caching headers
+        css_res = test_client.get("/static/css/style.css")
+        assert css_res.status_code == 200
+        assert "max-age=86400" in css_res.headers.get("Cache-Control", "")
+
+        sw_res = test_client.get("/sw.js")
+        assert sw_res.status_code == 200
+        assert sw_res.headers.get("Cache-Control") == "no-cache"
+
+    def test_match_and_rubric_cache_invalidation(self, test_client, test_user, test_user2):
+        """Test shared caching for match discovery & rubric breakdown with write invalidation."""
+        from utils import find_matches, invalidate_match_cache, compute_review_rubric
+
+        with app.app_context():
+            u1 = db.session.get(User, test_user.id)
+            assert find_matches(u1) == []
+
+            # Add matching skills without clearing cache manually -> stale empty until invalidated
+            db.session.add(Skill(name="Rust", category="Programming", type="want", proficiency_level="Beginner", user_id=test_user.id))
+            db.session.add(Skill(name="Rust", category="Programming", type="offer", proficiency_level="Expert", user_id=test_user2.id))
+            db.session.commit()
+            invalidate_match_cache()
+
+            matches = find_matches(db.session.get(User, test_user.id))
+            assert len(matches) == 1
+            assert matches[0][0].id == test_user2.id
+
+            # Rubric caching returns consistent counts & invalidates cleanly
+            r0 = compute_review_rubric(test_user2.id)
+            assert r0["count"] == 0
 
 
 if __name__ == "__main__":

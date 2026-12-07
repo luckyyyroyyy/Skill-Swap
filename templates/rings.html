@@ -1,0 +1,156 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="max-w-5xl mx-auto space-y-10 animate-fade-up">
+
+    <!-- Header -->
+    <div class="glass-card p-6 sm:p-8 rounded-3xl flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div class="space-y-1.5">
+            <div class="section-label">Graph Synergy Engine</div>
+            <h1 class="text-2xl sm:text-4xl font-900 text-[#1C1C1C]">
+                3-Way <span class="text-[#FF4F00]">Swap Rings</span>
+            </h1>
+            <p class="text-xs sm:text-sm text-[#1C1C1C] opacity-80 font-500 max-w-xl">
+                No direct 2-way match? Our directed graph cycle detector discovers 3-person loops (<strong class="text-[#FF4F00]">You → Peer B → Peer C → You</strong>) so everyone teaches one craft and learns one desired skill.
+            </p>
+        </div>
+        <a href="{{ url_for('user.dashboard') }}" class="btn-outline text-xs px-4 py-2.5 self-start md:self-auto">
+            ← Back to Dashboard
+        </a>
+    </div>
+
+    <!-- Discovered 3-Way Cycles -->
+    <section class="space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-xl sm:text-2xl font-900 text-[#1C1C1C] flex flex-wrap items-center gap-2">
+                <span>Discovered Swap Cycles</span>
+                <span class="badge badge-amber">{{ discovered_rings|length }} Found</span>
+            </h2>
+        </div>
+
+        <div class="grid md:grid-cols-2 gap-5">
+            {% for ring in discovered_rings %}
+            <div class="glass-card p-5 sm:p-6 rounded-3xl space-y-4 flex flex-col justify-between">
+                <div class="space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span class="text-xs font-900 uppercase tracking-wider text-[#FF4F00]">3-Node Loop</span>
+                        <span class="badge badge-indigo">{{ ring.synergy_score }}% Synergy</span>
+                    </div>
+
+                    <div class="space-y-2.5">
+                        {% for node in ring.nodes %}
+                        <div class="p-3 rounded-2xl bg-[#FFFFFF] border-2 border-[#1C1C1C] flex flex-wrap items-center justify-between gap-2 shadow-[0_2px_0_#FFC400]">
+                            <div class="flex items-center gap-2.5 min-w-0">
+                                <div class="w-8 h-8 rounded-xl bg-[#FF4F00] border-2 border-[#1C1C1C] flex items-center justify-center text-[#FFFFFF] font-900 text-xs shrink-0">
+                                    {{ node.user.username[0]|upper }}
+                                </div>
+                                <div class="min-w-0">
+                                    <div class="text-xs font-800 text-[#1C1C1C] truncate">{{ node.user.username }}</div>
+                                    <div class="text-[11px] font-600 text-[#1C1C1C]">
+                                        Teaches <span class="text-[#FF4F00] font-800">{{ node.teaches_skill }}</span> → {{ node.teaches_to.username }}
+                                    </div>
+                                </div>
+                            </div>
+                            <span class="text-[10px] px-2 py-0.5 rounded-full bg-[#FFC400] border border-[#1C1C1C] text-[#1C1C1C] font-800 whitespace-nowrap">
+                                Learns {{ node.learns_skill }}
+                            </span>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <form method="POST" action="{{ url_for('adv.propose_ring') }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="b_id" value="{{ ring.nodes[1].user.id }}">
+                    <input type="hidden" name="c_id" value="{{ ring.nodes[2].user.id }}">
+                    <input type="hidden" name="skill_ab" value="{{ ring.nodes[0].learns_skill }}">
+                    <input type="hidden" name="skill_bc" value="{{ ring.nodes[1].learns_skill }}">
+                    <input type="hidden" name="skill_ca" value="{{ ring.nodes[2].learns_skill }}">
+                    <input type="hidden" name="synergy_score" value="{{ ring.synergy_score }}">
+                    <button type="submit" class="btn-premium w-full py-2.5 text-xs font-800">
+                        🔄 Propose 3-Way Ring (+75 XP & +2 Credits)
+                    </button>
+                </form>
+            </div>
+            {% else %}
+            <div class="col-span-full glass-card p-8 rounded-3xl text-center space-y-3">
+                <div class="text-4xl">🕸️</div>
+                <h3 class="text-base font-900 text-[#1C1C1C]">No 3-Way Rings Discovered Yet</h3>
+                <p class="text-xs text-[#1C1C1C] opacity-75 max-w-md mx-auto font-500">
+                    Add more offered and wanted skills on your Dashboard so our cycle-detection algorithm can bridge you across 3-person skill loops.
+                </p>
+                <a href="{{ url_for('user.dashboard') }}" class="btn-warm inline-flex text-xs px-5 py-2">Add Skills</a>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+
+    <!-- My Active & Proposed Rings -->
+    <section class="space-y-4">
+        <h2 class="text-xl sm:text-2xl font-900 text-[#1C1C1C] flex flex-wrap items-center gap-2">
+            <span>My Swap Rings</span>
+            <span class="badge badge-indigo">{{ my_rings|length }}</span>
+        </h2>
+
+        <div class="space-y-4">
+            {% for ring in my_rings %}
+            {% set my_member = (ring.members | selectattr('user_id', 'equalto', current_user.id) | list | first) %}
+            <div class="glass-card p-5 sm:p-6 rounded-3xl space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b-2 border-[#1C1C1C] pb-4">
+                    <div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <h3 class="text-base sm:text-lg font-900 text-[#1C1C1C]">{{ ring.title }}</h3>
+                            <span class="badge {% if ring.status == 'active' %}badge-indigo{% elif ring.status == 'completed' %}badge-amber{% else %}badge-pink{% endif %}">
+                                {{ ring.status }}
+                            </span>
+                        </div>
+                        <p class="text-xs text-[#1C1C1C] opacity-75 font-600 mt-0.5">Synergy Score: {{ ring.synergy_score }}%</p>
+                    </div>
+
+                    <div class="flex flex-wrap gap-2">
+                        {% if ring.status == 'proposed' and my_member and not my_member.accepted %}
+                        <form method="POST" action="{{ url_for('adv.respond_ring', ring_id=ring.id) }}" class="inline">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <input type="hidden" name="action" value="accept">
+                            <button type="submit" class="btn-warm text-xs px-4 py-2">✓ Accept Ring</button>
+                        </form>
+                        <form method="POST" action="{{ url_for('adv.respond_ring', ring_id=ring.id) }}" class="inline">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <input type="hidden" name="action" value="decline">
+                            <button type="submit" class="btn-outline text-xs px-4 py-2">✕ Decline</button>
+                        </form>
+                        {% elif ring.status == 'active' and my_member and not my_member.confirmed_complete %}
+                        <form method="POST" action="{{ url_for('adv.complete_ring', ring_id=ring.id) }}" class="inline">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit" class="btn-premium text-xs px-4 py-2">✅ Confirm Ring Complete</button>
+                        </form>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="grid sm:grid-cols-3 gap-3">
+                    {% for m in ring.members %}
+                    <div class="p-3 rounded-2xl border-2 border-[#1C1C1C] {% if m.accepted %}bg-[#FFC400]{% else %}bg-[#FFFFFF]{% endif %}">
+                        <div class="flex items-center justify-between gap-2 mb-1">
+                            <span class="text-xs font-900 text-[#1C1C1C]">{{ m.user.username }}</span>
+                            <span class="text-[10px] font-800 px-2 py-0.5 rounded-full bg-[#FFFFFF] border border-[#1C1C1C]">
+                                {% if m.confirmed_complete %}✅ Done{% elif m.accepted %}✓ Joined{% else %}⏳ Invited{% endif %}
+                            </span>
+                        </div>
+                        <div class="text-[11px] font-700 text-[#1C1C1C]">Teaches: <span class="text-[#FF4F00]">{{ m.teaches_skill }}</span></div>
+                        <div class="text-[11px] font-600 text-[#1C1C1C]">Learns: {{ m.learns_skill }}</div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% else %}
+            <div class="glass-card p-8 rounded-3xl text-center text-xs text-[#1C1C1C] opacity-75 italic font-600">
+                You have not joined any 3-way swap rings yet.
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+
+</div>
+
+{% endblock %}

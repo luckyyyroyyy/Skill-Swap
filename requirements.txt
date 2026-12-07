@@ -7,6 +7,8 @@ Flask-SocketIO==5.3.5
 Flask-Migrate==4.0.5
 Flask-Mail==0.10.0
 Flask-Limiter==4.1.1
+Flask-Caching>=2.1.0
+redis>=5.0.0
 SQLAlchemy==2.0.46
 Werkzeug==3.1.8
 WTForms==3.1.1
@@ -21,6 +23,7 @@ eventlet==0.33.3
 
 # Image Processing & Utilities
 Pillow>=10.0.0
+requests>=2.31.0
 typing_extensions>=4.9.0
 tzdata>=2024.1
 

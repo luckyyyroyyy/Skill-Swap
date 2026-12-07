@@ -14,14 +14,14 @@
     </div>
 
     {% for note in notes %}
-        <div class="glass-card p-5 rounded-2xl flex items-start gap-4 transition-all
+        <div class="glass-card p-4 sm:p-5 rounded-2xl flex items-start gap-3 sm:gap-4 transition-all
                     {% if not note.is_read %}bg-[#FFC400] border-[#1C1C1C]{% endif %}">
             <div class="w-10 h-10 rounded-xl flex items-center justify-center text-xl shrink-0 border-2 border-[#1C1C1C]
                         {% if not note.is_read %}bg-[#FF4F00] text-[#FFFFFF]{% else %}bg-[#FFC400] text-[#1C1C1C]{% endif %}">
                 🔔
             </div>
             <div class="flex-1 min-w-0">
-                <p class="text-sm font-700 leading-relaxed text-[#1C1C1C]">{{ note.message }}</p>
+                <p class="text-sm font-700 leading-relaxed text-[#1C1C1C] break-words">{{ note.message }}</p>
                 <p class="text-xs text-[#1C1C1C] opacity-75 font-600 mt-1">
                     {{ note.created_at.strftime('%d %b %Y at %H:%M') }}
                 </p>

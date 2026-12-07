@@ -1,7 +1,12 @@
-from flask import Blueprint, render_template, redirect, url_for, flash, current_app, request, jsonify
+from flask import Blueprint, render_template, redirect, url_for, flash, current_app, request, jsonify, session
 from flask_login import login_user, logout_user, login_required, current_user
 from werkzeug.security import generate_password_hash, check_password_hash
 import logging
+import re
+import secrets
+import string
+from urllib.parse import urlencode
+import requests as http_requests
 from extensions import db, login_manager, limiter, mail
 from models import User
 from forms import RegistrationForm, LoginForm, ResetPasswordRequestForm, ResetPasswordForm
@@ -77,7 +82,8 @@ def login():
                     flash("This account has been deactivated.", "danger")
                     return render_template("login.html", form=form)
 
-                login_user(user)
+                session.permanent = True
+                login_user(user, remember=True)
                 logger.info(f"User logged in: {user.username}")
 
                 if is_ajax:
@@ -221,3 +227,138 @@ def reset_password(token):
         flash("Your password has been updated! You are now able to log in.", "success")
         return redirect(url_for("auth.login"))
     return render_template("reset_password.html", form=form)
+
+
+def _generate_unique_google_username(name, email):
+    """Derive a clean, unique alphabetic username for Google OAuth signups."""
+    raw = re.sub(r"[^A-Za-z]", "", name or "")
+    if len(raw) < 3:
+        raw = re.sub(r"[^A-Za-z]", "", (email or "").split("@")[0])
+    base = raw[:20] if len(raw) >= 3 else "SkillSwapUser"
+
+    candidate = base
+    while User.query.filter(User.username.ilike(candidate)).first():
+        suffix = "".join(secrets.choice(string.ascii_lowercase) for _ in range(3))
+        candidate = f"{base[:18]}{suffix}"
+    return candidate
+
+
+@auth_bp.route("/auth/google")
+def google_login():
+    """Initiate Google OAuth 2.0 authorization flow for signup or login."""
+    client_id = current_app.config.get("GOOGLE_CLIENT_ID")
+    client_secret = current_app.config.get("GOOGLE_CLIENT_SECRET")
+    source = request.args.get("source", "register")
+    fallback_endpoint = "auth.login" if source == "login" else "auth.register"
+
+    if not client_id or not client_secret:
+        flash(
+            "Google Sign-In is not configured yet. Add GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET in your .env file.",
+            "warning",
+        )
+        return redirect(url_for(fallback_endpoint))
+
+    state = secrets.token_urlsafe(24)
+    session["google_oauth_state"] = state
+    session["google_oauth_source"] = fallback_endpoint
+
+    params = {
+        "client_id": client_id,
+        "redirect_uri": url_for("auth.google_callback", _external=True),
+        "response_type": "code",
+        "scope": "openid email profile",
+        "state": state,
+        "prompt": "select_account",
+    }
+    return redirect("https://accounts.google.com/o/oauth2/v2/auth?" + urlencode(params))
+
+
+@auth_bp.route("/auth/google/callback")
+def google_callback():
+    """Handle Google OAuth 2.0 callback, create/login user, and start session."""
+    fallback_endpoint = session.pop("google_oauth_source", "auth.register")
+    expected_state = session.pop("google_oauth_state", None)
+    incoming_state = request.args.get("state")
+
+    if not expected_state or incoming_state != expected_state:
+        flash("Google authentication state mismatch. Please try again.", "danger")
+        return redirect(url_for(fallback_endpoint))
+
+    if request.args.get("error"):
+        flash("Google sign-in was cancelled or denied.", "warning")
+        return redirect(url_for(fallback_endpoint))
+
+    code = request.args.get("code")
+    if not code:
+        flash("Missing authorization code from Google.", "danger")
+        return redirect(url_for(fallback_endpoint))
+
+    client_id = current_app.config.get("GOOGLE_CLIENT_ID")
+    client_secret = current_app.config.get("GOOGLE_CLIENT_SECRET")
+
+    try:
+        token_resp = http_requests.post(
+            "https://oauth2.googleapis.com/token",
+            data={
+                "code": code,
+                "client_id": client_id,
+                "client_secret": client_secret,
+                "redirect_uri": url_for("auth.google_callback", _external=True),
+                "grant_type": "authorization_code",
+            },
+            timeout=10,
+        )
+        token_resp.raise_for_status()
+        access_token = token_resp.json().get("access_token")
+        if not access_token:
+            raise ValueError("Missing access token in Google response")
+
+        userinfo_resp = http_requests.get(
+            "https://www.googleapis.com/oauth2/v3/userinfo",
+            headers={"Authorization": f"Bearer {access_token}"},
+            timeout=10,
+        )
+        userinfo_resp.raise_for_status()
+        profile = userinfo_resp.json()
+    except Exception as e:
+        logger.error(f"Google OAuth token/userinfo exchange failed: {e}")
+        flash("Could not verify your Google account. Please try again.", "danger")
+        return redirect(url_for(fallback_endpoint))
+
+    email = (profile.get("email") or "").strip().lower()
+    picture = (profile.get("picture") or "").strip()
+    if not email or not profile.get("email_verified", False):
+        flash("Your Google account must have a verified email address.", "danger")
+        return redirect(url_for(fallback_endpoint))
+
+    user = User.query.filter(User.email.ilike(email)).first()
+    if user:
+        if not user.is_active:
+            flash("This account has been deactivated.", "danger")
+            return redirect(url_for("auth.login"))
+        if picture and (
+            not user.profile_pic
+            or user.profile_pic == "default.png"
+            or user.profile_pic.startswith(("http://", "https://"))
+        ):
+            user.profile_pic = picture
+            db.session.commit()
+        session.permanent = True
+        login_user(user, remember=True)
+        flash(f"Welcome back, {user.username}! Signed in with Google.", "success")
+        return redirect(url_for("user.dashboard"))
+
+    username = _generate_unique_google_username(profile.get("name", ""), email)
+    user = User(
+        username=username,
+        email=email,
+        password=generate_password_hash(secrets.token_urlsafe(32)),
+        profile_pic=picture or "default.png",
+    )
+    db.session.add(user)
+    db.session.commit()
+    session.permanent = True
+    login_user(user, remember=True)
+    logger.info(f"New user registered via Google OAuth: {user.username}")
+    flash(f"Account created with Google! Welcome to SkillSwap, {user.username} 🎉", "success")
+    return redirect(url_for("user.dashboard"))

@@ -14,25 +14,95 @@
         <p class="text-[#1C1C1C] font-600">Our semantic matching engine found {{ matches|length }} potential partners for you.</p>
     </div>
 
-    <!-- Filter Bar -->
-    <div class="flex flex-wrap items-center justify-center gap-2 mb-10">
-        <a href="{{ url_for('user.discover') }}"
-           class="px-4 py-1.5 rounded-full text-xs font-800 border-2 border-[#1C1C1C] transition-all {% if not current_category %}bg-[#FF4F00] text-[#FFFFFF] shadow-[0_3px_0_#1C1C1C]{% else %}bg-[#FFFFFF] text-[#1C1C1C] hover:bg-[#FFC400]{% endif %}">
+    <!-- Search, Proficiency & View Toggle Bar -->
+    <form method="GET" action="{{ url_for('user.discover') }}" class="bg-[#FFFFFF] border-2 border-[#1C1C1C] rounded-2xl p-3 sm:p-4 shadow-[0_3px_0_#1C1C1C] flex flex-col sm:flex-row gap-2.5 items-stretch sm:items-center">
+        {% if current_category %}
+        <input type="hidden" name="category" value="{{ current_category }}">
+        {% endif %}
+        <input type="text" name="q" value="{{ search_query|default('') }}" placeholder="Search peer, bio, or skill (e.g. Python, Figma)..." class="form-input flex-1 text-xs py-2 px-3 min-w-0">
+        <select name="proficiency" class="form-input text-xs py-2 px-3 sm:w-40 shrink-0">
+            <option value="">All Levels</option>
+            <option value="Beginner" {% if proficiency_filter == 'Beginner' %}selected{% endif %}>Beginner</option>
+            <option value="Intermediate" {% if proficiency_filter == 'Intermediate' %}selected{% endif %}>Intermediate</option>
+            <option value="Expert" {% if proficiency_filter == 'Expert' %}selected{% endif %}>Expert</option>
+        </select>
+        <div class="flex items-center gap-2 shrink-0">
+            <button type="submit" class="btn-premium px-4 py-2 text-xs font-800 flex-1 sm:flex-initial">Filter 🔍</button>
+            <a href="{{ url_for('user.discover', category=current_category, q=search_query, proficiency=proficiency_filter, view='grid' if view_mode != 'grid' else 'stack') }}"
+               class="btn-outline px-3 py-2 text-xs font-800 whitespace-nowrap"
+               title="Switch between Card Stack and Grid View">
+                {% if view_mode == 'grid' %}🃏 Stack{% else %}⊞ Grid{% endif %}
+            </a>
+        </div>
+    </form>
+
+    <!-- Filter Bar (horizontal swipe on mobile, centered wrap on desktop) -->
+    <div class="flex sm:flex-wrap items-center justify-start sm:justify-center gap-2 mb-6 sm:mb-10 overflow-x-auto no-scrollbar pb-2 sm:pb-0">
+        <a href="{{ url_for('user.discover', q=search_query, proficiency=proficiency_filter, view=view_mode) }}"
+           class="shrink-0 px-4 py-2 sm:py-1.5 rounded-full text-xs font-800 border-2 border-[#1C1C1C] transition-all {% if not current_category %}bg-[#FF4F00] text-[#FFFFFF] shadow-[0_3px_0_#1C1C1C]{% else %}bg-[#FFFFFF] text-[#1C1C1C] hover:bg-[#FFC400]{% endif %}">
             All Needs
         </a>
         {% for cat in ['Programming', 'Design', 'Business', 'Languages', 'Music', 'Fitness', 'Lifestyle', 'Other'] %}
-        <a href="{{ url_for('user.discover', category=cat) }}"
-           class="px-4 py-1.5 rounded-full text-xs font-800 border-2 border-[#1C1C1C] transition-all {% if current_category == cat %}bg-[#FF4F00] text-[#FFFFFF] shadow-[0_3px_0_#1C1C1C]{% else %}bg-[#FFFFFF] text-[#1C1C1C] hover:bg-[#FFC400]{% endif %}">
+        <a href="{{ url_for('user.discover', category=cat, q=search_query, proficiency=proficiency_filter, view=view_mode) }}"
+           class="shrink-0 px-4 py-2 sm:py-1.5 rounded-full text-xs font-800 border-2 border-[#1C1C1C] transition-all {% if current_category == cat %}bg-[#FF4F00] text-[#FFFFFF] shadow-[0_3px_0_#1C1C1C]{% else %}bg-[#FFFFFF] text-[#1C1C1C] hover:bg-[#FFC400]{% endif %}">
             {{ cat }}
         </a>
         {% endfor %}
     </div>
 
+    {% if view_mode == 'grid' %}
+    <!-- Grid View Mode -->
+    <div class="grid sm:grid-cols-2 gap-5">
+        {% for user, score in matches %}
+        <div class="glass-card p-6 rounded-3xl flex flex-col justify-between gap-4">
+            <div class="flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3 min-w-0">
+                    <div class="w-12 h-12 rounded-2xl bg-[#FF4F00] border-2 border-[#1C1C1C] flex items-center justify-center text-lg font-900 text-[#FFFFFF] shrink-0">
+                        {{ user.username[0]|upper }}
+                    </div>
+                    <div class="min-w-0">
+                        <a href="{{ url_for('user.profile', username=user.username) }}" class="text-base font-900 text-[#1C1C1C] hover:text-[#FF4F00] block truncate">{{ user.username }}</a>
+                        <div class="text-xs font-800 text-[#FF4F00]">⭐ {{ "%.1f"|format(user.rating) }} <span class="text-[#1C1C1C]">({{ user.total_reviews }})</span></div>
+                    </div>
+                </div>
+                <span class="px-3 py-1 rounded-full bg-[#FFC400] border-2 border-[#1C1C1C] text-xs font-900 text-[#1C1C1C] shrink-0">{{ score }}% Match</span>
+            </div>
+
+            <div class="space-y-2">
+                <div class="text-[10px] font-900 uppercase tracking-wider text-[#FF4F00]">They Offer</div>
+                <div class="flex flex-wrap gap-1.5">
+                    {% for s in user.skills if s.type == "offer" %}
+                    <span class="px-2.5 py-1 rounded-lg bg-[#FF4F00] text-[#FFFFFF] border border-[#1C1C1C] text-[11px] font-700">
+                        {{ s.name }}{% if s.is_verified %} ✓{% endif %}
+                    </span>
+                    {% else %}
+                    <span class="text-xs text-[#1C1C1C] opacity-75 italic">No offers listed</span>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 pt-2 border-t-2 border-[#1C1C1C]">
+                <a href="{{ url_for('user.profile', username=user.username) }}" class="btn-outline px-3 py-2 text-xs font-800">Profile</a>
+                <form method="POST" action="{{ url_for('swap.send_swap', user_id=user.id) }}" class="flex-1">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="w-full btn-premium py-2 text-xs font-800">Request Swap 🤝</button>
+                </form>
+            </div>
+        </div>
+        {% else %}
+        <div class="sm:col-span-2 flex flex-col items-center justify-center glass-card rounded-[2rem] min-h-[300px] space-y-4 p-8">
+            <div class="text-5xl">🧭</div>
+            <h3 class="text-xl font-900 text-[#1C1C1C]">No Matches Found</h3>
+            <a href="{{ url_for('user.discover') }}" class="btn-outline py-2 px-6 text-xs font-800">Reset Filters</a>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
     <!-- Carousel Container -->
-    <div id="discover-stack" class="relative min-h-[500px]">
+    <div id="discover-stack" class="relative min-h-[460px] sm:min-h-[500px]">
         {% if matches %}
             {% for user, score in matches %}
-            <div class="match-card absolute inset-0 transition-all duration-500 ease-[cubic-bezier(0.25,1,0.5,1)] origin-bottom {% if loop.index0 != 0 %}opacity-0 scale-95 pointer-events-none translate-y-8{% else %}z-10{% endif %}" data-index="{{ loop.index0 }}">
+            <div class="match-card transition-all duration-500 ease-[cubic-bezier(0.25,1,0.5,1)] origin-bottom {% if loop.index0 != 0 %}absolute inset-0 opacity-0 scale-95 pointer-events-none translate-y-8{% else %}relative z-10{% endif %}" data-index="{{ loop.index0 }}">
                 <div class="glass-card radial-glow p-5 sm:p-8 md:p-12 rounded-[2rem] h-full flex flex-col relative overflow-hidden card-shine">
 
                     <!-- Top Info (Avatar + Score) -->
@@ -71,7 +141,7 @@
                             </div>
                             <div class="flex flex-wrap gap-2">
                                 {% for s in user.skills if s.type == "offer" %}
-                                    <span class="skill-chip skill-chip-offer">{{ s.name }} <span class="opacity-90 text-[10px] uppercase ml-1 block font-800">{{ s.proficiency_level }}</span></span>
+                                    <span class="skill-chip skill-chip-offer">{{ s.name }}{% if s.is_verified %} ✓{% endif %} <span class="opacity-90 text-[10px] uppercase ml-1 block font-800">{{ s.proficiency_level }}</span></span>
                                 {% else %}
                                     <span class="text-sm text-[#1C1C1C] opacity-75 italic">No offers listed</span>
                                 {% endfor %}
@@ -136,6 +206,7 @@
             </div>
         {% endif %}
     </div>
+    {% endif %}
 
 </div>
 
@@ -148,15 +219,15 @@
         if (currentIndex >= cards.length) return;
 
         const currentCard = cards[currentIndex];
-        currentCard.classList.remove('z-10');
-        currentCard.classList.add('opacity-0', '-translate-x-full', '-rotate-6');
+        currentCard.classList.remove('relative', 'z-10');
+        currentCard.classList.add('absolute', 'inset-0', 'opacity-0', '-translate-x-full', '-rotate-6', 'pointer-events-none');
 
         currentIndex++;
 
         if (currentIndex < cards.length) {
             const nextMatch = cards[currentIndex];
-            nextMatch.classList.remove('opacity-0', 'scale-95', 'translate-y-8', 'pointer-events-none');
-            nextMatch.classList.add('z-10');
+            nextMatch.classList.remove('absolute', 'inset-0', 'opacity-0', 'scale-95', 'translate-y-8', 'pointer-events-none');
+            nextMatch.classList.add('relative', 'z-10');
         } else {
             if(endState) {
                 endState.classList.remove('opacity-0', 'scale-95', 'pointer-events-none', 'z-0');
@@ -168,11 +239,11 @@
     function resetStack() {
         currentIndex = 0;
         cards.forEach((card, idx) => {
-            card.classList.remove('-translate-x-full', '-rotate-6', 'opacity-0', 'scale-95', 'translate-y-8', 'z-10', 'pointer-events-none');
+            card.classList.remove('-translate-x-full', '-rotate-6', 'opacity-0', 'scale-95', 'translate-y-8', 'z-10', 'pointer-events-none', 'relative', 'absolute', 'inset-0');
             if (idx === 0) {
-                card.classList.add('z-10');
+                card.classList.add('relative', 'z-10');
             } else {
-                card.classList.add('opacity-0', 'scale-95', 'translate-y-8', 'pointer-events-none');
+                card.classList.add('absolute', 'inset-0', 'opacity-0', 'scale-95', 'translate-y-8', 'pointer-events-none');
             }
         });
 

@@ -1,0 +1,204 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="max-w-6xl mx-auto space-y-8 animate-fade-up">
+
+    <!-- =========================================================================
+         1. DARK VAULT HERO STRIP (Distinct Treasury & Command Aesthetic)
+         ========================================================================= -->
+    <section class="rounded-3xl bg-[#1C1C1C] text-[#FFFFFF] border-2 border-[#1C1C1C] shadow-[0_6px_0_#FF4F00] p-6 sm:p-8">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+            <div class="space-y-2 max-w-2xl">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#FF4F00] text-[#FFFFFF] border border-[#FFFFFF] text-[10px] font-900 uppercase tracking-widest">
+                    <span>🔒</span> Time-Bank Escrow Market
+                </div>
+                <h1 class="text-2xl sm:text-4xl font-900 tracking-tight text-[#FFFFFF]">
+                    Skill <span class="text-[#FFC400]">Bounty</span> Vault
+                </h1>
+                <p class="text-xs sm:text-sm text-[#FFFFFF] opacity-90 font-500">
+                    Lock credits safely in escrow to request urgent micro-mentorship, or claim open bounties from peers to earn verified payouts.
+                </p>
+            </div>
+
+            <!-- Live Vault Metrics + Toggle Drawer CTA -->
+            <div class="grid grid-cols-2 sm:flex items-center gap-3 shrink-0">
+                <div class="px-4 py-3 rounded-2xl bg-[#FFC400] text-[#1C1C1C] border-2 border-[#FFFFFF] text-center min-w-[110px]">
+                    <div class="text-[10px] font-900 uppercase tracking-wider">Balance</div>
+                    <div class="text-xl sm:text-2xl font-900">🪙 {{ current_user.credits if current_user.credits is not none else 3 }}</div>
+                </div>
+                <div class="px-4 py-3 rounded-2xl bg-[#FFFFFF] text-[#1C1C1C] border-2 border-[#FFFFFF] text-center min-w-[100px]">
+                    <div class="text-[10px] font-900 uppercase tracking-wider">Bounties</div>
+                    <div class="text-xl sm:text-2xl font-900 text-[#FF4F00]">{{ bounties|length }}</div>
+                </div>
+                <button type="button" onclick="toggleBountyDrawer()"
+                        class="col-span-2 sm:col-span-1 px-5 py-3.5 rounded-2xl bg-[#FF4F00] hover:bg-[#FFC400] text-[#FFFFFF] hover:text-[#1C1C1C] border-2 border-[#FFFFFF] font-900 text-xs transition-all cursor-pointer">
+                    + Post Bounty
+                </button>
+            </div>
+        </div>
+
+        <!-- Expandable Horizontal Escrow Composer Drawer -->
+        <div id="bounty-composer-drawer" class="hidden mt-6 pt-6 border-t-2 border-[#FFFFFF]/20">
+            <form method="POST" action="{{ url_for('adv.create_bounty') }}" class="bg-[#FFFFFF] text-[#1C1C1C] p-5 sm:p-6 rounded-2xl border-2 border-[#FFC400] space-y-4">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <div class="flex items-center justify-between gap-2">
+                    <h2 class="text-base font-900 text-[#1C1C1C]">🔒 Create New Escrow Bounty</h2>
+                    <button type="button" onclick="toggleBountyDrawer()" class="text-xs font-900 px-2.5 py-1 rounded-lg border-2 border-[#1C1C1C] hover:bg-[#FFC400]">Close ✕</button>
+                </div>
+                <div class="grid sm:grid-cols-12 gap-3.5">
+                    <div class="sm:col-span-6 space-y-1">
+                        <label class="text-[11px] font-900 uppercase tracking-wider text-[#1C1C1C]">Bounty Title</label>
+                        <input type="text" name="title" required placeholder="e.g. 45-min Docker Compose Debug" class="form-input text-sm">
+                    </div>
+                    <div class="sm:col-span-3 space-y-1">
+                        <label class="text-[11px] font-900 uppercase tracking-wider text-[#1C1C1C]">Category</label>
+                        <select name="category" class="form-input text-xs">
+                            {% for cat in ['Programming', 'Design', 'Business', 'Languages', 'Music', 'Fitness', 'Lifestyle', 'Other'] %}
+                            <option value="{{ cat }}">{{ cat }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="sm:col-span-3 space-y-1">
+                        <label class="text-[11px] font-900 uppercase tracking-wider text-[#1C1C1C]">Escrow Reward</label>
+                        <input type="number" name="reward_credits" min="1" max="20" value="2" class="form-input text-xs">
+                    </div>
+                    <div class="sm:col-span-9 space-y-1">
+                        <label class="text-[11px] font-900 uppercase tracking-wider text-[#1C1C1C]">Details</label>
+                        <input type="text" name="description" required placeholder="Describe what help or deliverable you need..." class="form-input text-sm">
+                    </div>
+                    <div class="sm:col-span-3 flex items-end">
+                        <button type="submit" class="btn-premium w-full py-3 text-xs font-900">
+                            🔒 Lock & Post
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </section>
+
+    <!-- =========================================================================
+         2. BOUNTY TICKET BOARD (Full-Width Horizontal Ticket Strips)
+         ========================================================================= -->
+    <section class="space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5">
+                <h2 class="text-xl font-900 text-[#1C1C1C]">Active Escrow Tickets</h2>
+                <span class="px-2.5 py-0.5 rounded-full bg-[#FFC400] border-2 border-[#1C1C1C] text-[11px] font-900">{{ bounties|length }}</span>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+                {% for st in ['open', 'claimed', 'completed', 'all'] %}
+                <a href="{{ url_for('adv.bounties', status=st) }}"
+                   class="px-3.5 py-1.5 rounded-xl text-xs font-800 border-2 border-[#1C1C1C] capitalize transition-all {% if status_filter == st %}bg-[#FF4F00] text-[#FFFFFF] shadow-[0_2px_0_#1C1C1C]{% else %}bg-[#FFFFFF] text-[#1C1C1C] hover:bg-[#FFC400]{% endif %}">
+                    {{ st }}
+                </a>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="space-y-3.5">
+            {% for b in bounties %}
+            <article class="bg-[#FFFFFF] border-2 border-[#1C1C1C] rounded-2xl shadow-[0_4px_0_#1C1C1C] overflow-hidden flex flex-col md:flex-row items-stretch">
+                <!-- Left Stub: Credit Reward Ticket -->
+                <div class="md:w-36 p-4 flex md:flex-col items-center justify-between md:justify-center gap-2 border-b-2 md:border-b-0 md:border-r-2 border-dashed border-[#1C1C1C] {% if b.status == 'open' %}bg-[#FFC400]{% elif b.status == 'claimed' %}bg-[#FF4F00] text-[#FFFFFF]{% else %}bg-[#1C1C1C] text-[#FFFFFF]{% endif %} shrink-0">
+                    <div class="text-center">
+                        <div class="text-[10px] font-900 uppercase tracking-wider opacity-85">Reward</div>
+                        <div class="text-2xl font-900 leading-tight">🪙 {{ b.reward_credits }}</div>
+                    </div>
+                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-900 uppercase border border-[#1C1C1C] bg-[#FFFFFF] text-[#1C1C1C]">
+                        {{ b.status }}
+                    </span>
+                </div>
+
+                <!-- Center: Ticket Details -->
+                <div class="flex-1 p-4 sm:p-5 space-y-2 min-w-0">
+                    <div class="flex flex-wrap items-center gap-2 text-[11px] font-800">
+                        <span class="px-2 py-0.5 rounded-md bg-[#FFFFFF] border border-[#1C1C1C] text-[#FF4F00]">{{ b.category }}</span>
+                        <span class="text-[#1C1C1C]">Posted by <a href="{{ url_for('user.profile', username=b.creator.username) }}" class="underline font-900 hover:text-[#FF4F00]">@{{ b.creator.username }}</a></span>
+                        {% if b.claimer %}
+                        <span class="text-[#1C1C1C]">• Claimed by <strong class="text-[#FF4F00]">@{{ b.claimer.username }}</strong></span>
+                        {% endif %}
+                    </div>
+                    <h3 class="text-base sm:text-lg font-900 text-[#1C1C1C] leading-snug">{{ b.title }}</h3>
+                    <p class="text-xs sm:text-sm text-[#1C1C1C] opacity-85 font-500 leading-relaxed">{{ b.description }}</p>
+                </div>
+
+                <!-- Right: Escrow Action Slot -->
+                <div class="md:w-56 p-4 bg-[#FFFFFF] border-t-2 md:border-t-0 md:border-l-2 border-[#1C1C1C] flex items-center justify-center shrink-0">
+                    {% if b.status == 'open' and b.creator_id != current_user.id %}
+                    <form method="POST" action="{{ url_for('adv.claim_bounty', bounty_id=b.id) }}" class="w-full">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button type="submit" class="btn-premium w-full py-2.5 text-xs font-900">🎯 Claim Ticket</button>
+                    </form>
+                    {% elif b.status == 'open' and b.creator_id == current_user.id %}
+                    <form method="POST" action="{{ url_for('adv.cancel_bounty', bounty_id=b.id) }}" class="w-full">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button type="submit" class="btn-outline w-full py-2.5 text-xs font-900">↩ Refund Escrow</button>
+                    </form>
+                    {% elif b.status == 'claimed' and b.creator_id == current_user.id %}
+                    <form method="POST" action="{{ url_for('adv.complete_bounty', bounty_id=b.id) }}" class="w-full">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button type="submit" class="btn-warm w-full py-2.5 text-xs font-900">✅ Release {{ b.reward_credits }} 🪙</button>
+                    </form>
+                    {% elif b.status == 'completed' %}
+                    <span class="px-3 py-1.5 rounded-xl bg-[#FFC400] border-2 border-[#1C1C1C] text-xs font-900 text-[#1C1C1C] w-full text-center">✓ Settled</span>
+                    {% else %}
+                    <span class="px-3 py-1.5 rounded-xl bg-[#FFFFFF] border-2 border-[#1C1C1C] text-xs font-800 text-[#1C1C1C] w-full text-center">In Progress</span>
+                    {% endif %}
+                </div>
+            </article>
+            {% else %}
+            <div class="bg-[#FFFFFF] border-2 border-[#1C1C1C] rounded-3xl p-10 text-center space-y-3">
+                <div class="text-4xl">🪙</div>
+                <p class="text-sm font-800 text-[#1C1C1C]">No bounties in this queue yet.</p>
+                <button type="button" onclick="toggleBountyDrawer(true)" class="btn-premium px-5 py-2.5 text-xs font-900">
+                    + Post the First Escrow Bounty
+                </button>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+
+    <!-- =========================================================================
+         3. TIME-BANK AUDIT LEDGER TABLE (Bottom Financial Statement)
+         ========================================================================= -->
+    <section class="bg-[#FFFFFF] border-2 border-[#1C1C1C] rounded-3xl shadow-[0_4px_0_#1C1C1C] overflow-hidden">
+        <div class="px-6 py-4 bg-[#FFC400] border-b-2 border-[#1C1C1C] flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-base font-900 text-[#1C1C1C]">📜 Personal Escrow & Credit Audit Statement</h2>
+            <span class="text-xs font-800 text-[#1C1C1C]">Latest {{ ledger|length }} entries</span>
+        </div>
+
+        {% if ledger %}
+        <div class="divide-y-2 divide-[#1C1C1C]">
+            {% for tx in ledger %}
+            <div class="px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 hover:bg-[#FFC400]/20 transition-colors">
+                <div class="min-w-0 flex-1">
+                    <div class="text-xs sm:text-sm font-800 text-[#1C1C1C] truncate">{{ tx.description }}</div>
+                    <div class="text-[11px] font-700 text-[#1C1C1C] opacity-75">{{ tx.tx_type }} • {{ tx.created_at.strftime('%b %d, %Y at %H:%M') }}</div>
+                </div>
+                <span class="self-start sm:self-auto px-3 py-1 rounded-full text-xs font-900 border-2 border-[#1C1C1C] shrink-0 {% if tx.amount >= 0 %}bg-[#FFC400] text-[#1C1C1C]{% else %}bg-[#1C1C1C] text-[#FFFFFF]{% endif %}">
+                    {% if tx.amount >= 0 %}+{% endif %}{{ tx.amount }} 🪙
+                </span>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="p-8 text-center text-xs font-700 text-[#1C1C1C] opacity-75 italic">
+            No Time-Bank ledger transactions recorded yet. Post a bounty, complete a swap, or attend a workshop!
+        </div>
+        {% endif %}
+    </section>
+</div>
+
+<script>
+function toggleBountyDrawer(forceOpen = false) {
+    const drawer = document.getElementById('bounty-composer-drawer');
+    if (!drawer) return;
+    if (forceOpen) {
+        drawer.classList.remove('hidden');
+    } else {
+        drawer.classList.toggle('hidden');
+    }
+}
+</script>
+
+{% endblock %}

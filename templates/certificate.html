@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="max-w-4xl mx-auto space-y-6 animate-fade-up">
+
+    <!-- Actions -->
+    <div class="flex flex-wrap items-center justify-between gap-3">
+        <a href="{{ url_for('user.profile', username=user.username) }}" class="btn-outline text-xs px-4 py-2">
+            ← Back to Profile
+        </a>
+        <div class="flex gap-2">
+            <button type="button" onclick="navigator.clipboard.writeText(window.location.href); showToast('Certificate link copied!', 'success')" class="btn-warm text-xs px-4 py-2">
+                🔗 Copy Verify Link
+            </button>
+            <button type="button" onclick="window.print()" class="btn-premium text-xs px-4 py-2">
+                🖨️ Print Transcript
+            </button>
+        </div>
+    </div>
+
+    <!-- Verifiable Certificate Card -->
+    <div class="glass-card p-6 sm:p-10 rounded-3xl relative overflow-hidden">
+        <div class="absolute top-0 left-0 w-16 h-16 bg-[#FF4F00] border-r-2 border-b-2 border-[#1C1C1C] rounded-br-3xl"></div>
+        <div class="absolute bottom-0 right-0 w-16 h-16 bg-[#FFC400] border-l-2 border-t-2 border-[#1C1C1C] rounded-tl-3xl"></div>
+
+        <div class="relative z-10 space-y-8">
+            <div class="text-center space-y-2 border-b-2 border-[#1C1C1C] pb-6">
+                <div class="badge badge-amber">Official SkillSwap Transcript</div>
+                <h1 class="text-3xl sm:text-5xl font-900 text-[#1C1C1C]">{{ user.username }}</h1>
+                <p class="text-xs sm:text-sm font-700 text-[#FF4F00]">{{ user.get_level() }} • Credential ID: {{ digest }}</p>
+            </div>
+
+            <!-- Key Metrics -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
+                <div class="p-4 rounded-2xl bg-[#FFC400] border-2 border-[#1C1C1C]">
+                    <div class="text-2xl font-900 text-[#1C1C1C]">{{ user.xp }}</div>
+                    <div class="text-[10px] font-800 uppercase tracking-wider text-[#1C1C1C]">Mastery XP</div>
+                </div>
+                <div class="p-4 rounded-2xl bg-[#FF4F00] border-2 border-[#1C1C1C] text-[#FFFFFF]">
+                    <div class="text-2xl font-900">{{ completed_swaps }}</div>
+                    <div class="text-[10px] font-800 uppercase tracking-wider">Verified Swaps</div>
+                </div>
+                <div class="p-4 rounded-2xl bg-[#FFFFFF] border-2 border-[#1C1C1C]">
+                    <div class="text-2xl font-900 text-[#1C1C1C]">{{ verified_skills|length }}</div>
+                    <div class="text-[10px] font-800 uppercase tracking-wider text-[#1C1C1C]">Tested Skills</div>
+                </div>
+                <div class="p-4 rounded-2xl bg-[#FFFFFF] border-2 border-[#1C1C1C]">
+                    <div class="text-2xl font-900 text-[#FF4F00]">{{ "%.1f"|format(user.rating) }} ⭐</div>
+                    <div class="text-[10px] font-800 uppercase tracking-wider text-[#1C1C1C]">{{ user.total_reviews }} Reviews</div>
+                </div>
+            </div>
+
+            <!-- Offered & Verified Skills -->
+            <div class="space-y-3">
+                <h2 class="text-base font-900 text-[#1C1C1C]">Verified & Peer-Endorsed Skills</h2>
+                <div class="flex flex-wrap gap-2">
+                    {% for s in offered_skills %}
+                    <span class="skill-chip skill-chip-offer">
+                        <span>{{ s.name }}</span>
+                        {% if s.is_verified %}
+                        <span class="bg-[#FFC400] text-[#1C1C1C] px-1.5 py-0.5 rounded text-[9px] font-900 border border-[#1C1C1C]">✓ Tested {{ s.verified_score }}%</span>
+                        {% endif %}
+                        {% if s.endorsements_count and s.endorsements_count > 0 %}
+                        <span class="bg-[#FFFFFF] text-[#1C1C1C] px-1.5 py-0.5 rounded text-[9px] font-900 border border-[#1C1C1C]">✨ {{ s.endorsements_count }}x Endorsed</span>
+                        {% endif %}
+                    </span>
+                    {% else %}
+                    <p class="text-xs text-[#1C1C1C] opacity-75 italic">No offered skills listed yet.</p>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- 4-Axis Review Rubric -->
+            <div class="space-y-3">
+                <h2 class="text-base font-900 text-[#1C1C1C]">4-Axis Teaching Rubric</h2>
+                <div class="grid sm:grid-cols-2 gap-3">
+                    {% for label, val in [('Clarity', rubric.clarity), ('Practicality', rubric.practicality), ('Communication', rubric.communication), ('Punctuality', rubric.punctuality)] %}
+                    <div class="p-3 rounded-xl border-2 border-[#1C1C1C] bg-[#FFFFFF]">
+                        <div class="flex justify-between text-xs font-800 mb-1.5">
+                            <span>{{ label }}</span>
+                            <span class="text-[#FF4F00]">{{ val }} / 5.0</span>
+                        </div>
+                        <div class="progress-track">
+                            <div class="progress-fill" style="width: {{ (val / 5 * 100)|int }}%;"></div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Badges -->
+            <div class="space-y-3">
+                <h2 class="text-base font-900 text-[#1C1C1C]">Earned Achievement Badges</h2>
+                <div class="flex flex-wrap gap-2">
+                    {% for ub in user.badges %}
+                    <span class="px-3 py-1.5 rounded-xl bg-[#FFC400] border-2 border-[#1C1C1C] text-xs font-800 text-[#1C1C1C]">
+                        {{ ub.badge.icon }} {{ ub.badge.name }}
+                    </span>
+                    {% else %}
+                    <span class="text-xs text-[#1C1C1C] opacity-75 italic">No badges earned yet.</span>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

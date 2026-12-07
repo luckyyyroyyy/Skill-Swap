@@ -19,11 +19,15 @@ class Config:
     UPLOAD_FOLDER = os.getenv("UPLOAD_FOLDER", "static/profile_pics")
     ALLOWED_EXTENSIONS = {"png", "jpg", "jpeg", "gif"}
 
-    # Session config
+    # Session & Persistent Remember-Me Cookies
     PERMANENT_SESSION_LIFETIME = timedelta(days=7)
     SESSION_COOKIE_SECURE = True  # Only send over HTTPS
     SESSION_COOKIE_HTTPONLY = True
     SESSION_COOKIE_SAMESITE = "Lax"
+    REMEMBER_COOKIE_DURATION = timedelta(days=30)
+    REMEMBER_COOKIE_SECURE = True
+    REMEMBER_COOKIE_HTTPONLY = True
+    REMEMBER_COOKIE_SAMESITE = "Lax"
 
     # CSRF Protection
     WTF_CSRF_ENABLED = True
@@ -37,6 +41,21 @@ class Config:
     MAIL_PASSWORD = os.getenv("MAIL_PASSWORD")
     MAIL_DEFAULT_SENDER = os.getenv("MAIL_DEFAULT_SENDER", "noreply@skillswap.local")
 
+    # Google OAuth 2.0
+    GOOGLE_CLIENT_ID = os.getenv("GOOGLE_CLIENT_ID", "")
+    GOOGLE_CLIENT_SECRET = os.getenv("GOOGLE_CLIENT_SECRET", "")
+
+    # Shared Redis for Load-Balanced Caching, Rate Limiting & Socket.IO Pub/Sub
+    REDIS_URL = os.getenv("REDIS_URL", "")
+    RATELIMIT_STORAGE_URI = os.getenv("RATELIMIT_STORAGE_URI") or REDIS_URL or "memory://"
+    SOCKETIO_MESSAGE_QUEUE = REDIS_URL or None
+
+    CACHE_TYPE = "RedisCache" if REDIS_URL else "SimpleCache"
+    CACHE_REDIS_URL = REDIS_URL
+    CACHE_DEFAULT_TIMEOUT = 120
+    CACHE_KEY_PREFIX = "skillswap:"
+    SEND_FILE_MAX_AGE_DEFAULT = 86400
+
 
 class DevelopmentConfig(Config):
     """Development configuration."""
@@ -44,6 +63,7 @@ class DevelopmentConfig(Config):
     DEBUG = True
     TESTING = False
     SESSION_COOKIE_SECURE = False  # Allow HTTP in development
+    REMEMBER_COOKIE_SECURE = False
 
 
 class ProductionConfig(Config):
@@ -59,6 +79,8 @@ class ProductionConfig(Config):
     def init_app(cls, app):
         if not app.config["SECRET_KEY"] or app.config["SECRET_KEY"] == "dev-secret-key-change-in-production":
             raise ValueError("FATAL ERROR: A secure SECRET_KEY is required in production environment.")
+        if os.getenv("RENDER") and app.config.get("SQLALCHEMY_DATABASE_URI", "").startswith("sqlite"):
+            raise ValueError("FATAL ERROR: Render production deploys must attach PostgreSQL via DATABASE_URL, not ephemeral SQLite.")
 
 
 class TestingConfig(Config):
@@ -67,6 +89,12 @@ class TestingConfig(Config):
     TESTING = True
     SQLALCHEMY_DATABASE_URI = "sqlite:///:memory:"
     WTF_CSRF_ENABLED = False
+    RATELIMIT_ENABLED = False
+    RATELIMIT_STORAGE_URI = "memory://"
+    SOCKETIO_MESSAGE_QUEUE = None
+    CACHE_TYPE = "SimpleCache"
+    SESSION_COOKIE_SECURE = False
+    REMEMBER_COOKIE_SECURE = False
 
 
 config = {

@@ -69,3 +69,6 @@ htmlcov/
 static/profile_pics/*
 !static/profile_pics/.gitkeep
 !static/profile_pics/default.png
+static/portfolio_pics/*
+!static/portfolio_pics/.gitkeep
+scratch/

@@ -1,3 +1,4 @@
+import json
 import os
 import logging
 from flask import (
@@ -13,9 +14,18 @@ from flask_login import login_required, current_user
 from werkzeug.utils import secure_filename
 
 from extensions import db
-from models import User, Skill, AvailabilitySlot, PortfolioProject
+from models import User, Skill, AvailabilitySlot, PortfolioProject, SkillBounty, Workshop
 from forms import SkillForm, EditProfileForm, AvailabilityForm, PortfolioProjectForm
-from utils import find_matches, check_and_award_badges, XP_ADD_SKILL, convert_availability_to_viewer_tz
+from utils import (
+    find_matches,
+    find_swap_rings,
+    check_and_award_badges,
+    XP_ADD_SKILL,
+    convert_availability_to_viewer_tz,
+    compute_review_rubric,
+    fetch_github_stats,
+    invalidate_match_cache,
+)
 
 user_bp = Blueprint("user", __name__)
 logger = logging.getLogger(__name__)
@@ -71,6 +81,10 @@ def dashboard():
 
     rank_progress_pct = min(100, max(5, int(((xp - rank_base) / (rank_target - rank_base)) * 100)))
 
+    rings_count = len(find_swap_rings(current_user, limit=10))
+    open_bounties_count = SkillBounty.query.filter_by(status="open").count()
+    upcoming_workshops_count = Workshop.query.filter_by(status="upcoming").count()
+
     return render_template(
         "dashboard.html",
         matches=matches,
@@ -87,6 +101,9 @@ def dashboard():
         rank_base=rank_base,
         rank_target=rank_target,
         rank_progress_pct=rank_progress_pct,
+        rings_count=rings_count,
+        open_bounties_count=open_bounties_count,
+        upcoming_workshops_count=upcoming_workshops_count,
     )
 
 
@@ -94,12 +111,32 @@ def dashboard():
 @login_required
 def discover():
     category_filter = request.args.get("category")
+    search_query = (request.args.get("q") or "").strip().lower()
+    proficiency_filter = request.args.get("proficiency") or ""
+    view_mode = request.args.get("view", "stack")
+
     all_matches = find_matches(current_user, category=category_filter)
-    
+    if search_query:
+        all_matches = [
+            (u, s)
+            for (u, s) in all_matches
+            if search_query in u.username.lower()
+            or any(search_query in sk.name.lower() for sk in u.skills)
+        ]
+    if proficiency_filter:
+        all_matches = [
+            (u, s)
+            for (u, s) in all_matches
+            if any(sk.type == "offer" and sk.proficiency_level == proficiency_filter for sk in u.skills)
+        ]
+
     return render_template(
-        "discover.html", 
-        matches=all_matches, 
-        current_category=category_filter
+        "discover.html",
+        matches=all_matches,
+        current_category=category_filter,
+        search_query=request.args.get("q", ""),
+        proficiency_filter=proficiency_filter,
+        view_mode=view_mode,
     )
 
 
@@ -148,6 +185,14 @@ def profile(username):
                 'end_time': slot.end_time
             })
 
+    rubric = compute_review_rubric(user.id)
+    github_stats = None
+    if user.github_stats_json:
+        try:
+            github_stats = json.loads(user.github_stats_json)
+        except Exception:
+            github_stats = None
+
     return render_template(
         "profile.html",
         user=user,
@@ -157,7 +202,32 @@ def profile(username):
         has_reviewed=has_reviewed,
         reviews_data=reviews_data,
         viewer_availability=viewer_availability,
+        rubric=rubric,
+        github_stats=github_stats,
     )
+
+
+@user_bp.route("/profile/sync_github", methods=["POST"])
+@login_required
+def sync_github():
+    if not current_user.github_username:
+        flash("Set your GitHub username in Edit Profile first.", "warning")
+        return redirect(url_for("user.edit_profile"))
+
+    stats = fetch_github_stats(current_user.github_username)
+    if not stats:
+        flash("Could not reach GitHub API right now. Please check your username or try later.", "warning")
+        return redirect(url_for("user.profile", username=current_user.username))
+
+    try:
+        current_user.github_stats_json = json.dumps(stats)
+        db.session.commit()
+        flash("Live GitHub repository telemetry synced!", "success")
+    except Exception as e:
+        db.session.rollback()
+        logger.error(f"Error syncing GitHub stats: {e}")
+        flash("Could not save GitHub stats.", "danger")
+    return redirect(url_for("user.profile", username=current_user.username))
 
 
 @user_bp.route("/add_availability", methods=["POST"])
@@ -356,6 +426,7 @@ def add_skill():
             current_user.xp += XP_ADD_SKILL
             check_and_award_badges(current_user)
             db.session.commit()
+            invalidate_match_cache()
             logger.info(
                 f"User {current_user.username} added skill: {new_skill.name}"
             )
@@ -383,6 +454,7 @@ def delete_skill(skill_id):
         skill_name = skill.name
         db.session.delete(skill)
         db.session.commit()
+        invalidate_match_cache()
         logger.info(f"User {current_user.username} removed skill {skill_name}")
         flash(f"Removed skill {skill_name}.", "info")
     except Exception as e:

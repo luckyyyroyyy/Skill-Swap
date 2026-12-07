@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="max-w-5xl mx-auto space-y-6 animate-fade-up">
+
+    <div class="glass-card p-4 sm:p-6 rounded-3xl flex flex-wrap items-center justify-between gap-4">
+        <div class="flex items-center gap-3 min-w-0">
+            <a href="{{ url_for('adv.workshops') }}" class="w-10 h-10 shrink-0 rounded-2xl bg-[#FFC400] border-2 border-[#1C1C1C] flex items-center justify-center font-900 text-[#1C1C1C]">←</a>
+            <div class="min-w-0">
+                <h1 class="text-lg sm:text-2xl font-900 text-[#1C1C1C] truncate">{{ workshop.title }}</h1>
+                <p class="text-xs text-[#1C1C1C] font-600">Hosted by <span class="text-[#FF4F00] font-800">{{ workshop.host.username }}</span> • {{ workshop.enrollments|length }}/{{ workshop.max_seats }} Seats Filled</p>
+            </div>
+        </div>
+        <a href="https://meet.jit.si/{{ workshop.room_code }}" target="_blank" class="btn-premium text-xs px-4 py-2">Pop Out Video ↗</a>
+    </div>
+
+    <div class="glass-card rounded-3xl overflow-hidden h-[420px] sm:h-[620px] flex flex-col">
+        <div class="p-3 bg-[#FFC400] border-b-2 border-[#1C1C1C] flex items-center justify-between text-xs font-800 text-[#1C1C1C]">
+            <span>📹 Live Group Workshop Stream</span>
+            <span>Room: {{ workshop.room_code }}</span>
+        </div>
+        <iframe src="https://meet.jit.si/{{ workshop.room_code }}#config.prejoinPageEnabled=false"
+                allow="camera; microphone; fullscreen; display-capture; autoplay"
+                class="w-full flex-1 border-0 bg-[#FFFFFF]"></iframe>
+    </div>
+
+</div>
+
+{% endblock %}

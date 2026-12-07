@@ -6,17 +6,24 @@
     <!-- =========================================================================
          1. EXECUTIVE IDENTITY RIBBON & XP PROGRESSION ENGINE
          ========================================================================= -->
-    <section class="glass-card card-shine p-6 sm:p-8 rounded-3xl relative overflow-hidden">
+    <section class="glass-card card-shine p-5 sm:p-8 rounded-3xl relative overflow-hidden">
         <!-- Solid corner accents -->
-        <div class="absolute top-0 right-0 w-16 h-16 bg-[#FFC400] border-l-2 border-b-2 border-[#1C1C1C] rounded-bl-3xl pointer-events-none"></div>
+        <div class="absolute top-0 right-0 w-10 h-10 sm:w-16 sm:h-16 bg-[#FFC400] border-l-2 border-b-2 border-[#1C1C1C] rounded-bl-3xl pointer-events-none"></div>
 
         <div class="relative z-10 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
             <!-- User Identity & Rank Crest -->
             <div class="flex items-center gap-4 sm:gap-5">
                 <div class="relative shrink-0">
+                    {% if current_user.has_custom_avatar() %}
+                    <img src="{{ current_user.get_avatar_url() }}"
+                         referrerpolicy="no-referrer"
+                         alt="{{ current_user.username }}"
+                         class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl object-cover border-2 border-[#1C1C1C] bg-[#FFFFFF] shadow-[0_4px_0_#1C1C1C]">
+                    {% else %}
                     <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-[#FF4F00] border-2 border-[#1C1C1C] flex items-center justify-center text-2xl sm:text-3xl font-900 text-[#FFFFFF] shadow-[0_4px_0_#1C1C1C]">
                         {{ current_user.username[0]|upper }}
                     </div>
+                    {% endif %}
                     <span class="radar-beacon absolute -bottom-1 -right-1 w-4 h-4 rounded-full bg-[#FFC400] border-2 border-[#1C1C1C]" title="Online & Ready to Swap"></span>
                 </div>
 
@@ -63,15 +70,56 @@
             </div>
 
             <!-- Quick Action Hub -->
-            <div class="flex flex-wrap lg:flex-col gap-2 w-full sm:w-auto shrink-0">
-                <a href="{{ url_for('user.discover') }}" class="btn-premium magnetic px-4 py-2.5 text-xs font-800 flex items-center justify-center gap-1.5">
+            <div class="grid grid-cols-2 lg:flex lg:flex-col gap-2.5 w-full lg:w-auto shrink-0">
+                <a href="{{ url_for('user.discover') }}" class="btn-premium magnetic px-3 sm:px-4 py-2.5 text-xs font-800 flex items-center justify-center gap-1.5">
                     <span>Discover Peers ✨</span>
                 </a>
-                <a href="{{ url_for('user.edit_profile') }}" class="btn-outline magnetic px-4 py-2 text-xs font-800 flex items-center justify-center gap-1.5">
+                <a href="{{ url_for('user.edit_profile') }}" class="btn-outline magnetic px-3 sm:px-4 py-2 text-xs font-800 flex items-center justify-center gap-1.5">
                     <span>⚙️ Edit Profile</span>
                 </a>
             </div>
         </div>
+    </section>
+
+    <!-- =========================================================================
+         1B. PRO ECOSYSTEM HUB (Mobile + Desktop Quick Access)
+         ========================================================================= -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <a href="{{ url_for('adv.rings') }}" class="bg-[#FFFFFF] hover:bg-[#FFC400] border-2 border-[#1C1C1C] rounded-2xl p-4 shadow-[0_3px_0_#1C1C1C] transition-all flex items-center justify-between gap-2 group">
+            <div class="min-w-0">
+                <div class="text-[10px] font-900 uppercase tracking-wider text-[#FF4F00] group-hover:text-[#1C1C1C]">3-Way Graph</div>
+                <div class="text-sm font-900 text-[#1C1C1C] truncate">🔄 Swap Rings</div>
+                <div class="text-[11px] font-700 text-[#1C1C1C]">{{ rings_count|default(0) }} active/available</div>
+            </div>
+            <span class="w-8 h-8 rounded-xl bg-[#FF4F00] text-[#FFFFFF] border-2 border-[#1C1C1C] flex items-center justify-center font-900 text-xs shrink-0">→</span>
+        </a>
+
+        <a href="{{ url_for('adv.bounties') }}" class="bg-[#FFFFFF] hover:bg-[#FFC400] border-2 border-[#1C1C1C] rounded-2xl p-4 shadow-[0_3px_0_#1C1C1C] transition-all flex items-center justify-between gap-2 group">
+            <div class="min-w-0">
+                <div class="text-[10px] font-900 uppercase tracking-wider text-[#FF4F00] group-hover:text-[#1C1C1C]">Time-Bank Escrow</div>
+                <div class="text-sm font-900 text-[#1C1C1C] truncate">🪙 Skill Bounties</div>
+                <div class="text-[11px] font-700 text-[#1C1C1C]">{{ open_bounties_count|default(0) }} open requests</div>
+            </div>
+            <span class="w-8 h-8 rounded-xl bg-[#FFC400] text-[#1C1C1C] border-2 border-[#1C1C1C] flex items-center justify-center font-900 text-xs shrink-0">→</span>
+        </a>
+
+        <a href="{{ url_for('adv.workshops') }}" class="bg-[#FFFFFF] hover:bg-[#FFC400] border-2 border-[#1C1C1C] rounded-2xl p-4 shadow-[0_3px_0_#1C1C1C] transition-all flex items-center justify-between gap-2 group">
+            <div class="min-w-0">
+                <div class="text-[10px] font-900 uppercase tracking-wider text-[#FF4F00] group-hover:text-[#1C1C1C]">Live Cohort</div>
+                <div class="text-sm font-900 text-[#1C1C1C] truncate">🎙️ Workshops</div>
+                <div class="text-[11px] font-700 text-[#1C1C1C]">{{ upcoming_workshops_count|default(0) }} upcoming sessions</div>
+            </div>
+            <span class="w-8 h-8 rounded-xl bg-[#1C1C1C] text-[#FFFFFF] border-2 border-[#1C1C1C] flex items-center justify-center font-900 text-xs shrink-0">→</span>
+        </a>
+
+        <a href="{{ url_for('adv.certificate', username=current_user.username) }}" class="bg-[#FF4F00] hover:bg-[#FFC400] text-[#FFFFFF] hover:text-[#1C1C1C] border-2 border-[#1C1C1C] rounded-2xl p-4 shadow-[0_3px_0_#1C1C1C] transition-all flex items-center justify-between gap-2 group">
+            <div class="min-w-0">
+                <div class="text-[10px] font-900 uppercase tracking-wider">SHA-256 Proof</div>
+                <div class="text-sm font-900 truncate">📜 Certificate</div>
+                <div class="text-[11px] font-700">Export verified transcript</div>
+            </div>
+            <span class="w-8 h-8 rounded-xl bg-[#FFFFFF] text-[#1C1C1C] border-2 border-[#1C1C1C] flex items-center justify-center font-900 text-xs shrink-0">↗</span>
+        </a>
     </section>
 
     <!-- =========================================================================
@@ -158,9 +206,9 @@
     <section class="space-y-4">
         <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
             <div>
-                <h2 class="text-xl sm:text-2xl font-900 text-[#1C1C1C] flex items-center gap-2">
+                <h2 class="text-xl sm:text-2xl font-900 text-[#1C1C1C] flex flex-wrap items-center gap-2">
                     <span>Two-Domain Skill Studio</span>
-                    <span class="text-xs px-2.5 py-0.5 rounded-full bg-[#FFC400] border-2 border-[#1C1C1C] text-[#1C1C1C] font-800">Offer ⇄ Want</span>
+                    <span class="text-xs px-2.5 py-0.5 rounded-full bg-[#FFC400] border-2 border-[#1C1C1C] text-[#1C1C1C] font-800 whitespace-nowrap shrink-0">Offer ⇄ Want</span>
                 </h2>
                 <p class="text-xs sm:text-sm text-[#1C1C1C] opacity-80 font-500">Manage what you teach to unlock reciprocal learning matches.</p>
             </div>
@@ -188,15 +236,15 @@
 
             <!-- Studio Bay 1: Skills I Offer (Teach) -->
             <div class="glass-card p-6 sm:p-7 rounded-3xl space-y-5">
-                <div class="flex items-center justify-between">
-                    <div class="flex items-center gap-2.5">
-                        <span class="w-8 h-8 rounded-xl bg-[#FF4F00] border-2 border-[#1C1C1C] flex items-center justify-center text-[#FFFFFF] font-800 text-sm">🎯</span>
-                        <div>
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <span class="w-8 h-8 rounded-xl bg-[#FF4F00] border-2 border-[#1C1C1C] flex items-center justify-center text-[#FFFFFF] font-800 text-sm shrink-0">🎯</span>
+                        <div class="min-w-0">
                             <h3 class="font-800 text-base text-[#1C1C1C]">Skills I Offer (Teach)</h3>
                             <p class="text-xs text-[#1C1C1C] opacity-75 font-500">Your expertise that unlocks peer swaps</p>
                         </div>
                     </div>
-                    <span class="badge badge-indigo text-xs font-800">{{ offers|length }} Listed</span>
+                    <span class="badge badge-indigo text-xs font-800 whitespace-nowrap shrink-0">{{ offers|length }} Listed</span>
                 </div>
 
                 <!-- Quick Inline Add Form -->
@@ -204,9 +252,9 @@
                     {{ form.csrf_token }}
                     <input type="hidden" name="type" value="offer">
                     <input type="text" name="name" placeholder="Add skill you offer (e.g. Python, Figma, 3D)..." class="form-input flex-1 text-xs" required>
-                    <div class="grid grid-cols-2 sm:flex gap-2">
-                        {{ form.category(class="form-input text-xs w-full sm:w-32 shrink-0") }}
-                        {{ form.proficiency_level(class="form-input text-xs w-full sm:w-32 shrink-0") }}
+                    <div class="grid grid-cols-2 sm:flex gap-2 min-w-0">
+                        {{ form.category(class="form-input text-xs w-full sm:w-32 min-w-0 shrink-0") }}
+                        {{ form.proficiency_level(class="form-input text-xs w-full sm:w-32 min-w-0 shrink-0") }}
                         <button type="submit" class="col-span-2 sm:col-span-1 btn-premium magnetic px-4 py-2 text-xs font-800 rounded-xl shrink-0" title="Add Offered Skill">
                             + Add
                         </button>
@@ -221,8 +269,13 @@
                         <span class="text-[9px] uppercase px-1.5 py-0.5 rounded bg-[#FFFFFF] text-[#1C1C1C] border border-[#1C1C1C] font-900">{{ skill.proficiency_level }}</span>
                         {% if skill.endorsements_count and skill.endorsements_count > 0 %}
                         <span class="text-[9px] px-1.5 py-0.5 rounded-full bg-[#FFC400] text-[#1C1C1C] border border-[#1C1C1C] font-800 flex items-center gap-0.5" title="Peer Verified Endorsements">
-                            <span>✨</span><span>Verified ({{ skill.endorsements_count }})</span>
+                            <span>✨</span><span>Endorsed ({{ skill.endorsements_count }})</span>
                         </span>
+                        {% endif %}
+                        {% if skill.is_verified %}
+                        <span class="text-[9px] px-1.5 py-0.5 rounded-full bg-[#FFFFFF] text-[#1C1C1C] border border-[#1C1C1C] font-900" title="Passed Proof-of-Skill Assessment">✓ Tested {{ skill.verified_score }}%</span>
+                        {% else %}
+                        <a href="{{ url_for('adv.verify_skill', skill_id=skill.id) }}" class="text-[9px] px-1.5 py-0.5 rounded-full bg-[#FFC400] text-[#1C1C1C] border border-[#1C1C1C] font-900 hover:bg-[#FFFFFF] transition-colors" title="Take timed quiz to verify this skill">Verify 🎯</a>
                         {% endif %}
                         <form method="POST" action="{{ url_for('user.delete_skill', skill_id=skill.id) }}" class="inline" onsubmit="return confirm('Remove skill {{ skill.name }}?');">
                             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
@@ -239,15 +292,15 @@
 
             <!-- Studio Bay 2: Skills I Want (Learn) -->
             <div class="glass-card p-6 sm:p-7 rounded-3xl space-y-5">
-                <div class="flex items-center justify-between">
-                    <div class="flex items-center gap-2.5">
-                        <span class="w-8 h-8 rounded-xl bg-[#FFC400] border-2 border-[#1C1C1C] flex items-center justify-center text-[#1C1C1C] font-800 text-sm">📚</span>
-                        <div>
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <span class="w-8 h-8 rounded-xl bg-[#FFC400] border-2 border-[#1C1C1C] flex items-center justify-center text-[#1C1C1C] font-800 text-sm shrink-0">📚</span>
+                        <div class="min-w-0">
                             <h3 class="font-800 text-base text-[#1C1C1C]">Skills I Want (Learn)</h3>
                             <p class="text-xs text-[#1C1C1C] opacity-75 font-500">The crafts you desire to master</p>
                         </div>
                     </div>
-                    <span class="badge badge-amber text-xs font-800">{{ wants|length }} Desired</span>
+                    <span class="badge badge-amber text-xs font-800 whitespace-nowrap shrink-0">{{ wants|length }} Desired</span>
                 </div>
 
                 <!-- Quick Inline Add Form -->
@@ -255,8 +308,8 @@
                     {{ form.csrf_token }}
                     <input type="hidden" name="type" value="want">
                     <input type="text" name="name" placeholder="What do you want to learn? (e.g. Japanese, Rust, SEO)..." class="form-input flex-1 text-xs" required>
-                    <div class="grid grid-cols-2 sm:flex gap-2">
-                        {{ form.category(class="form-input text-xs w-full sm:w-36 shrink-0") }}
+                    <div class="grid grid-cols-2 sm:flex gap-2 min-w-0">
+                        {{ form.category(class="form-input text-xs w-full sm:w-36 min-w-0 shrink-0") }}
                         {{ form.proficiency_level(class="hidden") }}
                         <button type="submit" class="col-span-2 sm:col-span-1 btn-warm magnetic px-4 py-2 text-xs font-800 rounded-xl shrink-0" title="Add Wanted Skill">
                             + Add
@@ -290,15 +343,15 @@
          4. SYNERGY RADAR & TOP MATCHES SPOTLIGHT
          ========================================================================= -->
     <section class="space-y-4">
-        <div class="flex items-center justify-between">
-            <div>
-                <h2 class="text-xl sm:text-2xl font-900 text-[#1C1C1C] flex items-center gap-2">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 sm:gap-4">
+            <div class="min-w-0">
+                <h2 class="text-xl sm:text-2xl font-900 text-[#1C1C1C] flex flex-wrap items-center gap-2">
                     <span>Synergy Radar</span>
-                    <span class="text-xs px-2.5 py-0.5 rounded-full bg-[#FFC400] text-[#1C1C1C] font-800 border-2 border-[#1C1C1C]">AI Ranked</span>
+                    <span class="text-xs px-2.5 py-0.5 rounded-full bg-[#FFC400] text-[#1C1C1C] font-800 border-2 border-[#1C1C1C] whitespace-nowrap shrink-0">AI Ranked</span>
                 </h2>
-                <p class="text-xs sm:text-sm text-[#1C1C1C] opacity-80 font-500">Peers with maximum mutual skill compatibility.</p>
+                <p class="text-xs sm:text-sm text-[#1C1C1C] opacity-80 font-500 mt-0.5">Peers with maximum mutual skill compatibility.</p>
             </div>
-            <a href="{{ url_for('user.discover') }}" class="text-xs font-800 text-[#FF4F00] hover:underline flex items-center gap-1">
+            <a href="{{ url_for('user.discover') }}" class="text-xs font-800 text-[#FF4F00] hover:underline inline-flex items-center gap-1 whitespace-nowrap shrink-0 self-start sm:self-auto">
                 <span>View Full Discovery Zone</span>
                 <span>→</span>
             </a>
@@ -384,21 +437,21 @@
             </div>
 
             <!-- Tab Navigation Buttons -->
-            <div class="flex items-center gap-1.5 p-1 rounded-xl bg-[#FFFFFF] border-2 border-[#1C1C1C] text-xs">
-                <button type="button" class="exchange-tab-btn active px-3 py-1.5 rounded-lg font-800 flex items-center gap-1.5" onclick="switchExchangeTab('active')">
-                    <span>Active Sessions</span>
+            <div class="grid grid-cols-3 sm:flex w-full sm:w-auto items-center gap-1 sm:gap-1.5 p-1 rounded-xl bg-[#FFFFFF] border-2 border-[#1C1C1C] text-[11px] sm:text-xs">
+                <button type="button" class="exchange-tab-btn active px-2 sm:px-3 py-2 sm:py-1.5 rounded-lg font-800 flex items-center justify-center gap-1" onclick="switchExchangeTab('active')">
+                    <span>Active</span>
                     <span class="px-1.5 py-0.2 rounded-full bg-[#FFC400] text-[#1C1C1C] border border-[#1C1C1C] text-[10px]">{{ active_swaps|length }}</span>
                 </button>
-                <button type="button" class="exchange-tab-btn px-3 py-1.5 rounded-lg font-800 flex items-center gap-1.5" onclick="switchExchangeTab('incoming')">
-                    <span>Inbox Requests</span>
+                <button type="button" class="exchange-tab-btn px-2 sm:px-3 py-2 sm:py-1.5 rounded-lg font-800 flex items-center justify-center gap-1" onclick="switchExchangeTab('incoming')">
+                    <span>Inbox</span>
                     {% if pending_incoming %}
                     <span class="px-1.5 py-0.2 rounded-full bg-[#FFC400] text-[#1C1C1C] border border-[#1C1C1C] text-[10px] animate-pulse">{{ pending_incoming|length }}</span>
                     {% else %}
                     <span class="px-1.5 py-0.2 rounded-full bg-[#FFFFFF] text-[#1C1C1C] border border-[#1C1C1C] text-[10px]">0</span>
                     {% endif %}
                 </button>
-                <button type="button" class="exchange-tab-btn px-3 py-1.5 rounded-lg font-800 flex items-center gap-1.5" onclick="switchExchangeTab('outbox')">
-                    <span>Sent Outbox</span>
+                <button type="button" class="exchange-tab-btn px-2 sm:px-3 py-2 sm:py-1.5 rounded-lg font-800 flex items-center justify-center gap-1" onclick="switchExchangeTab('outbox')">
+                    <span>Outbox</span>
                     <span class="px-1.5 py-0.2 rounded-full bg-[#FFFFFF] text-[#1C1C1C] border border-[#1C1C1C] text-[10px]">{{ sent_requests|length }}</span>
                 </button>
             </div>
@@ -486,7 +539,7 @@
         <!-- TAB CONTENT 3: OUTBOX REQUESTS -->
         <div id="tab-outbox" class="space-y-3 hidden">
             {% for req in sent_requests %}
-            <div class="p-4 sm:p-5 rounded-2xl bg-[#FFFFFF] border-2 border-[#1C1C1C] shadow-[0_3px_0_#1C1C1C] flex items-center justify-between gap-4">
+            <div class="p-4 sm:p-5 rounded-2xl bg-[#FFFFFF] border-2 border-[#1C1C1C] shadow-[0_3px_0_#1C1C1C] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sm:gap-4">
                 <div class="flex items-center gap-3.5">
                     <div class="w-10 h-10 rounded-2xl bg-[#FFC400] border-2 border-[#1C1C1C] flex items-center justify-center text-[#1C1C1C] font-900 text-sm">
                         {{ req.receiver.username[0]|upper }}
@@ -531,9 +584,9 @@
     <section class="glass-card p-6 sm:p-8 rounded-3xl space-y-6">
         <div class="flex items-center justify-between">
             <div>
-                <h2 class="text-xl sm:text-2xl font-900 text-[#1C1C1C] flex items-center gap-2">
+                <h2 class="text-xl sm:text-2xl font-900 text-[#1C1C1C] flex flex-wrap items-center gap-2">
                     <span>Trophy Hall</span>
-                    <span class="text-xs px-2.5 py-0.5 rounded-full bg-[#FFC400] text-[#1C1C1C] border-2 border-[#1C1C1C] font-800">
+                    <span class="text-xs px-2.5 py-0.5 rounded-full bg-[#FFC400] text-[#1C1C1C] border-2 border-[#1C1C1C] font-800 whitespace-nowrap shrink-0">
                         {{ current_user.badges|length }} Unlocked
                     </span>
                 </h2>
@@ -585,17 +638,19 @@ function switchExchangeTab(tabName) {
     }
 }
 
-document.querySelectorAll('.magnetic').forEach(btn => {
-    btn.addEventListener('mousemove', (e) => {
-        const rect = btn.getBoundingClientRect();
-        const x = e.clientX - rect.left - rect.width / 2;
-        const y = e.clientY - rect.top - rect.height / 2;
-        btn.style.transform = `translate(${x * 0.22}px, ${y * 0.22}px)`;
+if (!window.matchMedia('(pointer: coarse)').matches && window.innerWidth > 768) {
+    document.querySelectorAll('.magnetic').forEach(btn => {
+        btn.addEventListener('mousemove', (e) => {
+            const rect = btn.getBoundingClientRect();
+            const x = e.clientX - rect.left - rect.width / 2;
+            const y = e.clientY - rect.top - rect.height / 2;
+            btn.style.transform = `translate(${x * 0.22}px, ${y * 0.22}px)`;
+        });
+        btn.addEventListener('mouseleave', () => {
+            btn.style.transform = 'translate(0px, 0px)';
+        });
     });
-    btn.addEventListener('mouseleave', () => {
-        btn.style.transform = 'translate(0px, 0px)';
-    });
-});
+}
 </script>
 
 {% endblock %}

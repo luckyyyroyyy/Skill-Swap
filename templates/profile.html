@@ -17,7 +17,8 @@
                 <!-- Avatar -->
                 <div class="relative group shrink-0">
                     <div class="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl overflow-hidden border-4 border-[#1C1C1C] bg-[#FFFFFF] shadow-[0_4px_0_#1C1C1C]">
-                        <img src="{{ url_for('static', filename='profile_pics/' + user.profile_pic) }}"
+                        <img src="{{ user.get_avatar_url() }}"
+                             referrerpolicy="no-referrer"
                              alt="{{ user.username }}"
                              class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500">
                     </div>
@@ -52,15 +53,19 @@
                             </div>
                         </div>
 
-                        {% if current_user.id == user.id %}
-                            <a href="{{ url_for('user.edit_profile') }}"
-                               class="btn-outline magnetic text-sm py-2 px-5 shrink-0 text-center w-full sm:w-auto">✏️ Edit Profile</a>
-                        {% else %}
-                            <form method="POST" action="{{ url_for('swap.send_swap', user_id=user.id) }}" class="w-full sm:w-auto">
-                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                                <button type="submit" class="btn-premium magnetic text-sm py-2 px-5 shrink-0 w-full sm:w-auto text-center">🤝 Connect & Swap</button>
-                            </form>
-                        {% endif %}
+                        <div class="flex flex-col sm:flex-row gap-2 w-full sm:w-auto shrink-0">
+                            <a href="{{ url_for('adv.certificate', username=user.username) }}"
+                               class="btn-warm text-xs py-2 px-4 shrink-0 text-center w-full sm:w-auto">📜 Skill Certificate</a>
+                            {% if current_user.id == user.id %}
+                                <a href="{{ url_for('user.edit_profile') }}"
+                                   class="btn-outline magnetic text-sm py-2 px-5 shrink-0 text-center w-full sm:w-auto">✏️ Edit Profile</a>
+                            {% else %}
+                                <form method="POST" action="{{ url_for('swap.send_swap', user_id=user.id) }}" class="w-full sm:w-auto">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <button type="submit" class="btn-premium magnetic text-sm py-2 px-5 shrink-0 w-full sm:w-auto text-center">🤝 Connect & Swap</button>
+                                </form>
+                            {% endif %}
+                        </div>
                     </div>
 
                     <p class="text-[#1C1C1C] leading-relaxed text-sm mt-3 max-w-lg font-500">
@@ -68,19 +73,19 @@
                     </p>
 
                     <!-- Stats -->
-                    <div class="flex items-center justify-between sm:justify-start gap-4 sm:gap-6 mt-4 pt-4 border-t-2 border-[#1C1C1C]">
+                    <div class="grid grid-cols-3 text-center sm:text-left sm:flex items-center sm:justify-start gap-2 sm:gap-6 mt-4 pt-4 border-t-2 border-[#1C1C1C]">
                         <div>
-                            <div class="text-xl font-900 text-[#FF4F00]">{{ user.xp }}</div>
+                            <div class="text-lg sm:text-xl font-900 text-[#FF4F00]">{{ user.xp }}</div>
                             <div class="text-[10px] text-[#1C1C1C] font-800 uppercase tracking-wider">Total XP</div>
                         </div>
-                        <div class="w-0.5 h-8 bg-[#1C1C1C]"></div>
-                        <div>
-                            <div class="text-xl font-900 text-[#1C1C1C]">⭐ {{ "%.1f"|format(user.rating) }}</div>
+                        <div class="hidden sm:block w-0.5 h-8 bg-[#1C1C1C]"></div>
+                        <div class="border-x-2 border-[#1C1C1C] sm:border-x-0 px-2 sm:px-0">
+                            <div class="text-lg sm:text-xl font-900 text-[#1C1C1C]">⭐ {{ "%.1f"|format(user.rating) }}</div>
                             <div class="text-[10px] text-[#1C1C1C] font-800 uppercase tracking-wider">Trust Score</div>
                         </div>
-                        <div class="w-0.5 h-8 bg-[#1C1C1C]"></div>
+                        <div class="hidden sm:block w-0.5 h-8 bg-[#1C1C1C]"></div>
                         <div>
-                            <div class="text-xl font-900 text-[#FF4F00]">{{ user.total_reviews }}</div>
+                            <div class="text-lg sm:text-xl font-900 text-[#FF4F00]">{{ user.total_reviews }}</div>
                             <div class="text-[10px] text-[#1C1C1C] font-800 uppercase tracking-wider">Reviews</div>
                         </div>
                     </div>
@@ -100,16 +105,62 @@
         <div class="grid lg:grid-cols-3 gap-6">
             <!-- Github Stats Card -->
             {% if user.github_username %}
-            <div class="lg:col-span-1 glass-card p-6 rounded-3xl h-full flex flex-col justify-center gap-4">
-                <h3 class="text-xs font-800 text-[#1C1C1C] uppercase tracking-wider flex items-center gap-2">
-                    <span class="w-2 h-2 rounded-full bg-[#FF4F00]"></span> GitHub Impact
-                </h3>
+            <div class="lg:col-span-1 glass-card p-6 rounded-3xl h-full flex flex-col justify-between gap-4">
+                <div class="flex items-center justify-between gap-2">
+                    <h3 class="text-xs font-800 text-[#1C1C1C] uppercase tracking-wider flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-[#FF4F00]"></span> GitHub Analyzer
+                    </h3>
+                    {% if current_user.id == user.id %}
+                    <form method="POST" action="{{ url_for('user.sync_github') }}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button type="submit" class="px-2.5 py-1 rounded-lg bg-[#FFC400] hover:bg-[#FF4F00] hover:text-[#FFFFFF] text-[#1C1C1C] border-2 border-[#1C1C1C] text-[10px] font-900 transition-colors">↻ Sync Repo Stats</button>
+                    </form>
+                    {% endif %}
+                </div>
+
+                {% if github_stats %}
+                <div class="grid grid-cols-3 gap-2 text-center">
+                    <div class="p-2.5 rounded-xl bg-[#FFC400] border-2 border-[#1C1C1C]">
+                        <div class="text-base font-900 text-[#1C1C1C]">{{ github_stats.public_repos }}</div>
+                        <div class="text-[9px] font-800 uppercase text-[#1C1C1C]">Repos</div>
+                    </div>
+                    <div class="p-2.5 rounded-xl bg-[#FFFFFF] border-2 border-[#1C1C1C]">
+                        <div class="text-base font-900 text-[#FF4F00]">{{ github_stats.total_stars }}</div>
+                        <div class="text-[9px] font-800 uppercase text-[#1C1C1C]">Stars</div>
+                    </div>
+                    <div class="p-2.5 rounded-xl bg-[#FFFFFF] border-2 border-[#1C1C1C]">
+                        <div class="text-base font-900 text-[#1C1C1C]">{{ github_stats.followers }}</div>
+                        <div class="text-[9px] font-800 uppercase text-[#1C1C1C]">Followers</div>
+                    </div>
+                </div>
+                {% if github_stats.top_languages %}
+                <div class="flex flex-wrap gap-1.5">
+                    {% for lang, count in github_stats.top_languages %}
+                    <span class="px-2 py-0.5 rounded-md bg-[#1C1C1C] text-[#FFFFFF] text-[10px] font-800">{{ lang }} ({{ count }})</span>
+                    {% endfor %}
+                </div>
+                {% endif %}
+                {% if github_stats.top_repos %}
+                <div class="space-y-1.5">
+                    {% for r in github_stats.top_repos %}
+                    <a href="{{ r.url }}" target="_blank" class="block p-2 rounded-xl bg-[#FFFFFF] hover:bg-[#FFC400] border-2 border-[#1C1C1C] transition-colors">
+                        <div class="flex items-center justify-between text-xs font-900 text-[#1C1C1C]">
+                            <span class="truncate">{{ r.name }}</span>
+                            <span class="shrink-0 text-[#FF4F00]">★ {{ r.stars }}</span>
+                        </div>
+                        {% if r.language %}
+                        <div class="text-[10px] font-700 text-[#1C1C1C] opacity-80">{{ r.language }}</div>
+                        {% endif %}
+                    </a>
+                    {% endfor %}
+                </div>
+                {% endif %}
+                {% else %}
                 <a href="https://github.com/{{ user.github_username }}" target="_blank" class="block w-full overflow-hidden rounded-xl border-2 border-[#1C1C1C] hover:border-[#FF4F00] transition-all">
                     <img src="https://github-readme-stats-eight-theta.vercel.app/api?username={{ user.github_username }}&theme=default&hide_border=true&bg_color=FFFFFF&title_color=FF4F00&text_color=1C1C1C&icon_color=FF4F00" alt="{{ user.github_username }}'s GitHub stats" class="w-full">
                 </a>
-                <a href="https://github.com/{{ user.github_username }}" target="_blank" class="block w-full overflow-hidden rounded-xl border-2 border-[#1C1C1C] hover:border-[#FF4F00] transition-all">
-                    <img src="https://github-readme-stats-eight-theta.vercel.app/api/top-langs/?username={{ user.github_username }}&theme=default&hide_border=true&bg_color=FFFFFF&title_color=FF4F00&text_color=1C1C1C&layout=compact" alt="Top Languages" class="w-full">
-                </a>
+                {% endif %}
+                <a href="https://github.com/{{ user.github_username }}" target="_blank" class="text-xs font-900 text-[#FF4F00] hover:underline">github.com/{{ user.github_username }} ↗</a>
             </div>
             {% endif %}
 
@@ -152,8 +203,11 @@
                         <span class="text-[9px] uppercase font-900 tracking-wider bg-[#FFFFFF] text-[#1C1C1C] px-1.5 py-0.5 rounded">{{ skill.category }} • {{ skill.proficiency_level }}</span>
                         {% if skill.endorsements_count and skill.endorsements_count > 0 %}
                         <span class="text-[9px] px-1.5 py-0.5 rounded-full bg-[#FFC400] text-[#1C1C1C] border border-[#1C1C1C] font-800 flex items-center gap-0.5" title="Peer Verified Endorsements">
-                            <span>✨</span><span>Verified ({{ skill.endorsements_count }})</span>
+                            <span>✨</span><span>Endorsed ({{ skill.endorsements_count }})</span>
                         </span>
+                        {% endif %}
+                        {% if skill.is_verified %}
+                        <span class="text-[9px] px-1.5 py-0.5 rounded-full bg-[#FFFFFF] text-[#1C1C1C] border border-[#1C1C1C] font-900" title="Passed Proof-of-Skill Quiz">✓ Tested {{ skill.verified_score }}%</span>
                         {% endif %}
                     </span>
                 {% else %}
@@ -203,13 +257,13 @@
             </div>
 
             {% if current_user.id != user.id %}
-                <form method="POST" action="{{ url_for('swap.send_swap', user_id=user.id) }}" class="flex flex-col sm:flex-row items-center gap-3 bg-[#FFFFFF] p-4 rounded-xl border-2 border-[#1C1C1C]">
+                <form method="POST" action="{{ url_for('swap.send_swap', user_id=user.id) }}" class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 bg-[#FFFFFF] p-4 rounded-xl border-2 border-[#1C1C1C]">
                     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                     <div class="flex-1 text-sm text-[#1C1C1C] font-700">
                         Propose a time based on their availability:
                     </div>
-                    <input type="datetime-local" name="proposed_time" class="form-input text-xs py-2 w-auto">
-                    <button type="submit" class="btn-premium py-2 px-6 text-sm whitespace-nowrap">🤝 Send Request</button>
+                    <input type="datetime-local" name="proposed_time" class="form-input text-xs py-2 w-full sm:w-auto">
+                    <button type="submit" class="btn-premium py-2 px-6 text-sm whitespace-nowrap w-full sm:w-auto">🤝 Send Request</button>
                 </form>
             {% endif %}
         {% else %}
@@ -243,10 +297,26 @@
 
     <!-- ====== REVIEWS & RATINGS ====== -->
     <div class="glass-card radial-glow p-7 rounded-3xl mt-6">
-        <div class="flex items-center justify-between mb-6">
-            <h3 class="text-lg font-800 text-[#1C1C1C]">Client Reviews</h3>
-            <span class="badge badge-amber">⭐ {{ "%.1f"|format(user.rating) }} Average</span>
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-6">
+            <h3 class="text-lg font-800 text-[#1C1C1C]">Client Reviews & Mentor Rubric</h3>
+            <span class="badge badge-amber whitespace-nowrap shrink-0">⭐ {{ "%.1f"|format(user.rating) }} Average</span>
         </div>
+
+        {% if rubric and rubric.get('count', 0) > 0 %}
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6 p-4 rounded-2xl bg-[#FFFFFF] border-2 border-[#1C1C1C]">
+            {% for label, val in [('Clarity', rubric.clarity), ('Practicality', rubric.practicality), ('Communication', rubric.communication), ('Punctuality', rubric.punctuality)] %}
+            <div class="space-y-1">
+                <div class="flex items-center justify-between text-xs font-900 text-[#1C1C1C]">
+                    <span>{{ label }}</span>
+                    <span class="text-[#FF4F00]">{{ val }}/5</span>
+                </div>
+                <div class="w-full h-2 rounded-full bg-[#FFFFFF] border border-[#1C1C1C] overflow-hidden">
+                    <div class="h-full bg-[#FF4F00]" style="width: {{ (val / 5 * 100)|round|int }}%"></div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
 
         <!-- Submit Review Form -->
         {% if current_user.id != user.id %}
@@ -264,9 +334,9 @@
                             {{ review_form.rating(class="form-input w-24 px-3 py-1.5 text-sm", type="number", min="1", max="5", style="padding: 0.5rem 0.75rem;") }}
                         </div>
                         {% if offered_skills %}
-                        <div class="flex items-center gap-2">
+                        <div class="flex flex-col sm:flex-row sm:items-center gap-2 min-w-0">
                             <label class="text-xs text-[#1C1C1C] font-800 uppercase tracking-wider shrink-0">✨ Endorse Skill:</label>
-                            <select name="endorsed_skill_id" class="form-input text-xs py-1.5">
+                            <select name="endorsed_skill_id" class="form-input text-xs py-1.5 min-w-0 w-full sm:flex-1">
                                 <option value="">-- Endorse a skill (Optional) --</option>
                                 {% for s in offered_skills %}
                                 <option value="{{ s.id }}">🎯 {{ s.name }} ({{ s.proficiency_level }})</option>
@@ -277,6 +347,20 @@
                     </div>
                     <div>
                         {{ review_form.comment(class="form-input w-full min-h-[100px] text-sm leading-relaxed", placeholder="Share your experience learning from " ~ user.username ~ "...") }}
+                    </div>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                        {% for field_name, field_label in [('clarity_rating', 'Clarity'), ('practicality_rating', 'Practicality'), ('communication_rating', 'Communication'), ('punctuality_rating', 'Punctuality')] %}
+                        <div>
+                            <label class="block text-[10px] font-800 uppercase text-[#1C1C1C] mb-1">{{ field_label }}</label>
+                            <select name="{{ field_name }}" class="form-input w-full text-xs py-1.5">
+                                <option value="5">5 - Excellent</option>
+                                <option value="4">4 - Strong</option>
+                                <option value="3">3 - Good</option>
+                                <option value="2">2 - Fair</option>
+                                <option value="1">1 - Needs Work</option>
+                            </select>
+                        </div>
+                        {% endfor %}
                     </div>
                     <div class="pt-2">
                         <button type="submit" class="btn-premium magnetic py-2.5 text-sm w-full sm:w-auto px-8">Submit Review & Endorsement 🌟</button>

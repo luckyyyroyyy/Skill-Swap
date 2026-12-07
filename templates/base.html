@@ -73,12 +73,12 @@
 
     <!-- ====== FLOATING DOCK NAVBAR ====== -->
     <header
-        class="fixed top-6 left-1/2 -translate-x-1/2 z-50 px-4 w-full max-w-[840px] transition-transform duration-300 hover:-translate-y-0.5">
+        class="fixed top-6 left-1/2 -translate-x-1/2 z-50 px-4 w-full max-w-[980px] transition-transform duration-300 hover:-translate-y-0.5">
         <nav id="navbar"
             class="nav-glass mx-auto px-4 py-2 flex justify-between items-center transition-all duration-300">
 
             <!-- Logo -->
-            <a href="/" class="flex items-center gap-2 group shrink-0">
+            <a href="{{ url_for('user.dashboard') if current_user.is_authenticated else '/' }}" class="flex items-center gap-2 group shrink-0">
                 <div
                     class="w-9 h-9 rounded-xl bg-[#FF4F00] border-2 border-[#1C1C1C] flex items-center justify-center text-lg shadow-[0_2px_0_#1C1C1C]
                             group-hover:bg-[#FFC400] transition-all duration-200">
@@ -89,18 +89,28 @@
 
             <!-- Center links (Desktop: md+) -->
             <div class="hidden md:flex items-center gap-1">
+                {% if not current_user.is_authenticated %}
                 <a href="/" class="nav-link"
-                    style="padding: 0.35rem 0.65rem;">Explore</a>
-                {% if current_user.is_authenticated %}
+                    style="padding: 0.35rem 0.55rem;">Explore</a>
+                {% else %}
                 <a href="{{ url_for('user.dashboard') }}"
                     class="nav-link"
-                    style="padding: 0.35rem 0.65rem;">Dashboard</a>
+                    style="padding: 0.35rem 0.55rem;">Dashboard</a>
                 <a href="{{ url_for('user.discover') }}"
                     class="nav-link bg-[#FFC400] text-[#1C1C1C] border-2 border-[#1C1C1C] hover:bg-[#FF4F00] hover:text-[#FFFFFF]"
-                    style="padding: 0.35rem 0.75rem;">Discover ✨</a>
+                    style="padding: 0.35rem 0.65rem;">Discover ✨</a>
                 <a href="{{ url_for('swap.my_swaps') }}"
                     class="nav-link"
-                    style="padding: 0.35rem 0.65rem;">My Swaps</a>
+                    style="padding: 0.35rem 0.55rem;">Swaps</a>
+                <a href="{{ url_for('adv.rings') }}"
+                    class="nav-link"
+                    style="padding: 0.35rem 0.55rem;">Rings</a>
+                <a href="{{ url_for('adv.bounties') }}"
+                    class="nav-link"
+                    style="padding: 0.35rem 0.55rem;">Bounties</a>
+                <a href="{{ url_for('adv.workshops') }}"
+                    class="nav-link"
+                    style="padding: 0.35rem 0.55rem;">Workshops</a>
                 {% endif %}
             </div>
 
@@ -124,10 +134,17 @@
                         <span>🪙</span><span>{{ current_user.credits if current_user.credits is not none else 3 }}</span>
                     </span>
                     <span class="text-[0.75rem] font-800 hidden md:block text-[#FF4F00] group-hover:text-[#1C1C1C]">{{ current_user.xp }} XP</span>
+                    {% if current_user.has_custom_avatar() %}
+                    <img src="{{ current_user.get_avatar_url() }}"
+                         referrerpolicy="no-referrer"
+                         alt="{{ current_user.username }}"
+                         class="w-6 h-6 rounded-full object-cover border-2 border-[#1C1C1C]">
+                    {% else %}
                     <div
                         class="avatar w-6 h-6 rounded-full border-2 border-[#1C1C1C] flex items-center justify-center bg-[#FF4F00] text-[#FFFFFF] text-[0.7rem] font-800">
                         {{ current_user.username[0]|upper }}
                     </div>
+                    {% endif %}
                 </a>
 
                 <a href="{{ url_for('auth.logout') }}"
@@ -150,39 +167,41 @@
     </header>
 
     <!-- ====== MOBILE BOTTOM DOCK NAVBAR ====== -->
-    <nav class="md:hidden fixed bottom-0 left-0 right-0 z-50 bg-[#FFFFFF] border-t-2 border-[#1C1C1C] py-1.5 px-3">
-        <div class="flex items-center justify-around max-w-md mx-auto">
-            <a href="/" class="flex flex-col items-center gap-0.5 text-[10px] font-800 text-[#1C1C1C] hover:text-[#FF4F00] py-1 transition-colors">
-                <span class="text-base">🌐</span>
+    <nav class="md:hidden fixed bottom-0 left-0 right-0 z-50 bg-[#FFFFFF] border-t-2 border-[#1C1C1C] pt-1.5 pb-[max(0.45rem,env(safe-area-inset-bottom))] px-2">
+        <div class="grid {% if current_user.is_authenticated %}grid-cols-4{% else %}grid-cols-3{% endif %} items-center max-w-md mx-auto gap-1">
+            {% if not current_user.is_authenticated %}
+            <a href="/" class="flex flex-col items-center justify-center gap-0.5 text-[10px] font-800 py-1.5 rounded-xl transition-colors {% if request.endpoint == 'main.landing' %}bg-[#FFC400] text-[#1C1C1C] border-2 border-[#1C1C1C]{% else %}text-[#1C1C1C] hover:text-[#FF4F00]{% endif %}">
+                <span class="text-base leading-none">🌐</span>
                 <span>Explore</span>
             </a>
+            {% endif %}
             {% if current_user.is_authenticated %}
-            <a href="{{ url_for('user.discover') }}" class="flex flex-col items-center gap-0.5 text-[10px] font-800 text-[#FF4F00] py-1">
-                <span class="text-base">✨</span>
+            <a href="{{ url_for('user.discover') }}" class="flex flex-col items-center justify-center gap-0.5 text-[10px] font-800 py-1.5 rounded-xl transition-colors {% if request.endpoint == 'user.discover' %}bg-[#FF4F00] text-[#FFFFFF] border-2 border-[#1C1C1C]{% else %}text-[#FF4F00]{% endif %}">
+                <span class="text-base leading-none">✨</span>
                 <span>Discover</span>
             </a>
-            <a href="{{ url_for('user.dashboard') }}" class="flex flex-col items-center gap-0.5 text-[10px] font-800 text-[#1C1C1C] hover:text-[#FF4F00] py-1">
-                <span class="text-base">📊</span>
+            <a href="{{ url_for('user.dashboard') }}" class="flex flex-col items-center justify-center gap-0.5 text-[10px] font-800 py-1.5 rounded-xl transition-colors {% if request.endpoint == 'user.dashboard' %}bg-[#FFC400] text-[#1C1C1C] border-2 border-[#1C1C1C]{% else %}text-[#1C1C1C] hover:text-[#FF4F00]{% endif %}">
+                <span class="text-base leading-none">📊</span>
                 <span>Dashboard</span>
             </a>
-            <a href="{{ url_for('swap.my_swaps') }}" class="flex flex-col items-center gap-0.5 text-[10px] font-800 text-[#1C1C1C] hover:text-[#FF4F00] py-1">
-                <span class="text-base">🔄</span>
+            <a href="{{ url_for('swap.my_swaps') }}" class="flex flex-col items-center justify-center gap-0.5 text-[10px] font-800 py-1.5 rounded-xl transition-colors {% if request.endpoint == 'swap.my_swaps' %}bg-[#FFC400] text-[#1C1C1C] border-2 border-[#1C1C1C]{% else %}text-[#1C1C1C] hover:text-[#FF4F00]{% endif %}">
+                <span class="text-base leading-none">🔄</span>
                 <span>Swaps</span>
             </a>
-            <a href="{{ url_for('chat.notifications') }}" class="relative flex flex-col items-center gap-0.5 text-[10px] font-800 text-[#1C1C1C] hover:text-[#FF4F00] py-1">
-                <span class="text-base">🔔</span>
+            <a href="{{ url_for('chat.notifications') }}" class="relative flex flex-col items-center justify-center gap-0.5 text-[10px] font-800 py-1.5 rounded-xl transition-colors {% if request.endpoint == 'chat.notifications' %}bg-[#FFC400] text-[#1C1C1C] border-2 border-[#1C1C1C]{% else %}text-[#1C1C1C] hover:text-[#FF4F00]{% endif %}">
+                <span class="text-base leading-none">🔔</span>
                 <span>Alerts</span>
                 {% if unread_count > 0 %}
-                <span class="absolute top-0.5 right-1.5 w-2.5 h-2.5 bg-[#FF4F00] border border-[#1C1C1C] rounded-full animate-pulse"></span>
+                <span class="absolute top-1 right-2.5 w-2.5 h-2.5 bg-[#FF4F00] border border-[#1C1C1C] rounded-full animate-pulse"></span>
                 {% endif %}
             </a>
             {% else %}
-            <a href="{{ url_for('auth.login') }}" class="flex flex-col items-center gap-0.5 text-[10px] font-800 text-[#1C1C1C] hover:text-[#FF4F00] py-1">
-                <span class="text-base">🔑</span>
+            <a href="{{ url_for('auth.login') }}" class="flex flex-col items-center justify-center gap-0.5 text-[10px] font-800 py-1.5 rounded-xl transition-colors {% if request.endpoint == 'auth.login' %}bg-[#FFC400] text-[#1C1C1C] border-2 border-[#1C1C1C]{% else %}text-[#1C1C1C] hover:text-[#FF4F00]{% endif %}">
+                <span class="text-base leading-none">🔑</span>
                 <span>Login</span>
             </a>
-            <a href="{{ url_for('auth.register') }}" class="flex flex-col items-center gap-0.5 text-[10px] font-800 text-[#FF4F00] py-1">
-                <span class="text-base">🚀</span>
+            <a href="{{ url_for('auth.register') }}" class="flex flex-col items-center justify-center gap-0.5 text-[10px] font-800 py-1.5 rounded-xl transition-colors {% if request.endpoint == 'auth.register' %}bg-[#FF4F00] text-[#FFFFFF] border-2 border-[#1C1C1C]{% else %}text-[#FF4F00]{% endif %}">
+                <span class="text-base leading-none">🚀</span>
                 <span>Join Free</span>
             </a>
             {% endif %}
@@ -228,8 +247,8 @@
     {% endwith %}
 
     <!-- ====== MAIN CONTENT ====== -->
-    <main class="relative z-10 pt-24 pb-36 md:pb-28 px-3 sm:px-4">
-        <div class="max-w-7xl mx-auto min-h-[80vh]">
+    <main class="relative z-10 pt-20 sm:pt-24 pb-28 md:pb-24 px-3 sm:px-6">
+        <div class="max-w-7xl mx-auto min-h-[75vh]">
             {% block content %}{% endblock %}
         </div>
     </main>
@@ -253,14 +272,17 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.7.2/socket.io.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/vanilla-tilt/1.8.0/vanilla-tilt.min.js"></script>
     <script>
-        // ---- Initialize 3D Tilt ----
+        // ---- Initialize 3D Tilt (Desktop non-touch only) ----
         document.addEventListener('DOMContentLoaded', () => {
-            VanillaTilt.init(document.querySelectorAll(".glass-card"), {
-                max: 4,
-                speed: 400,
-                glare: false,
-                scale: 1.01
-            });
+            const isTouchDevice = window.matchMedia('(pointer: coarse)').matches || window.innerWidth <= 768;
+            if (!isTouchDevice && typeof VanillaTilt !== 'undefined') {
+                VanillaTilt.init(document.querySelectorAll(".glass-card"), {
+                    max: 4,
+                    speed: 400,
+                    glare: false,
+                    scale: 1.01
+                });
+            }
         });
 
         // ---- Scroll-based navbar effect ----
@@ -322,17 +344,19 @@
                 }, 60);
             }
 
-            document.querySelectorAll('.magnetic').forEach(btn => {
-                btn.addEventListener('mousemove', (e) => {
-                    const rect = btn.getBoundingClientRect();
-                    const x = e.clientX - rect.left - rect.width / 2;
-                    const y = e.clientY - rect.top - rect.height / 2;
-                    btn.style.transform = `translate(${x * 0.25}px, ${y * 0.25}px)`;
+            if (!window.matchMedia('(pointer: coarse)').matches && window.innerWidth > 768) {
+                document.querySelectorAll('.magnetic').forEach(btn => {
+                    btn.addEventListener('mousemove', (e) => {
+                        const rect = btn.getBoundingClientRect();
+                        const x = e.clientX - rect.left - rect.width / 2;
+                        const y = e.clientY - rect.top - rect.height / 2;
+                        btn.style.transform = `translate(${x * 0.25}px, ${y * 0.25}px)`;
+                    });
+                    btn.addEventListener('mouseleave', () => {
+                        btn.style.transform = 'translate(0px, 0px)';
+                    });
                 });
-                btn.addEventListener('mouseleave', () => {
-                    btn.style.transform = 'translate(0px, 0px)';
-                });
-            });
+            }
 
             if ('serviceWorker' in navigator) {
                 navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(err => {

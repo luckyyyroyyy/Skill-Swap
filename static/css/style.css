@@ -55,15 +55,17 @@
 
 html {
     scroll-behavior: smooth;
+    overflow-x: clip;
 }
 
 body {
     background-color: #FFFFFF;
     color: #1C1C1C;
     font-family: 'Outfit', 'Inter', system-ui, sans-serif;
-    overflow-x: hidden;
+    overflow-x: clip;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    -webkit-tap-highlight-color: rgba(255, 79, 0, 0.15);
 }
 
 /* ======================== 3D PERSPECTIVE & EFFECTS ======================== */
@@ -336,6 +338,8 @@ select.form-input option {
     letter-spacing: 0.08em;
     text-transform: uppercase;
     border: 2px solid #1C1C1C;
+    white-space: nowrap;
+    flex-shrink: 0;
 }
 
 .badge-indigo {
@@ -731,7 +735,8 @@ select.form-input option {
 .apple-svg-stage {
     width: 100%;
     max-width: 960px;
-    height: 360px;
+    height: auto;
+    aspect-ratio: 1000 / 380;
     overflow: visible;
     display: block;
 }
@@ -1213,39 +1218,62 @@ input[type="range"].custom-slider::-webkit-slider-thumb:hover {
 }
 
 /* =========================================================================
-   MOBILE RESPONSIVENESS ENGINE (Strictly scoped to <= 768px and <= 640px)
+   MOBILE RESPONSIVENESS ENGINE (<= 768px and <= 640px)
+   Desktop (> 768px) remains cleanly preserved.
    ========================================================================= */
+
+.no-scrollbar::-webkit-scrollbar {
+    display: none;
+}
+.no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+}
 
 @media (max-width: 768px) {
     html, body {
-        overflow-x: hidden !important;
+        overflow-x: clip !important;
         width: 100% !important;
         max-width: 100vw !important;
         position: relative;
     }
 
+    /* Disable 3D tilt & translateZ on touch/mobile so text & taps stay razor-sharp */
+    .glass-card {
+        transform-style: flat !important;
+        transform: none !important;
+    }
+    .glass-card > * {
+        transform: none !important;
+    }
+
+    /* Touch Form Inputs & iOS Safari Auto-Zoom Fix */
     input[type="text"],
     input[type="email"],
     input[type="password"],
     input[type="number"],
     input[type="datetime-local"],
+    input[type="time"],
     select,
     textarea {
         font-size: 16px !important;
         max-width: 100% !important;
+        min-width: 0;
     }
 
+    /* Floating Top Dock Navbar on Mobile */
     header {
-        top: 0.75rem !important;
+        top: 0.65rem !important;
         padding-left: 0.5rem !important;
         padding-right: 0.5rem !important;
     }
 
     .nav-glass {
-        padding: 0.45rem 0.75rem !important;
+        padding: 0.4rem 0.65rem !important;
         border-radius: 1.25rem !important;
     }
 
+    /* Smooth Touch Scrolling */
     #chat-box,
     #code-editor,
     #notes-editor,
@@ -1253,15 +1281,18 @@ input[type="range"].custom-slider::-webkit-slider-thumb:hover {
         -webkit-overflow-scrolling: touch !important;
     }
 
+    /* Mobile Button & Touch Target Ergonomics */
     .btn-premium,
+    .btn-warm,
     .btn-outline,
     .btn-ghost {
-        min-height: 42px;
+        min-height: 44px;
         display: inline-flex;
         align-items: center;
         justify-content: center;
     }
 
+    /* Flash Notification Container on Mobile */
     #flash-container {
         top: 4.5rem !important;
         width: calc(100% - 1rem) !important;
@@ -1269,6 +1300,20 @@ input[type="range"].custom-slider::-webkit-slider-thumb:hover {
         padding-right: 0.5rem !important;
     }
 
+    /* Toast Container clears mobile bottom dock cleanly */
+    #toast-container {
+        left: 0.75rem !important;
+        right: 0.75rem !important;
+        bottom: calc(4.75rem + env(safe-area-inset-bottom, 0px)) !important;
+    }
+
+    .toast {
+        min-width: 0 !important;
+        max-width: 100% !important;
+        width: 100% !important;
+    }
+
+    /* Modal & Card Safeguards */
     .glass-card,
     .glass-panel {
         max-width: 100% !important;
@@ -1279,33 +1324,49 @@ input[type="range"].custom-slider::-webkit-slider-thumb:hover {
     }
 
     footer {
-        padding-bottom: 5.5rem !important;
+        padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px)) !important;
     }
 }
 
 @media (max-width: 640px) {
     .glass-card {
-        padding: 1.2rem !important;
+        padding: 1.15rem !important;
         border-radius: 1.25rem !important;
     }
 
     .glass-panel {
         padding: 0.9rem !important;
-        border-radius: 0.9rem !important;
+        border-radius: 1rem !important;
+    }
+
+    .btn-premium,
+    .btn-warm,
+    .btn-outline {
+        padding: 0.65rem 1.15rem !important;
+        font-size: 0.875rem !important;
     }
 
     h1 {
-        font-size: clamp(2rem, 8.5vw, 2.75rem) !important;
+        font-size: clamp(1.85rem, 8vw, 2.5rem) !important;
         line-height: 1.1 !important;
+    }
+
+    h2 {
+        line-height: 1.15 !important;
+    }
+
+    .section-label::before,
+    .section-label::after {
+        width: 1.15rem;
     }
 
     .skill-chip {
         font-size: 11px !important;
-        padding: 0.35rem 0.65rem !important;
+        padding: 0.35rem 0.7rem !important;
     }
 
     .interactive-chip {
-        padding: 0.4rem 0.75rem !important;
-        font-size: 11px !important;
+        padding: 0.45rem 0.75rem !important;
+        font-size: 12px !important;
     }
 }

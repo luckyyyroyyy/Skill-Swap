@@ -1,23 +1,32 @@
 import os
+import sys
+import socket
 import logging
-from flask import Flask, send_from_directory, make_response
+from flask import Flask, send_from_directory, make_response, jsonify, request
 from flask_wtf.csrf import CSRFProtect
 from dotenv import load_dotenv
+from sqlalchemy import inspect, text
+from werkzeug.middleware.proxy_fix import ProxyFix
 
 # Load environment variables BEFORE importing config
 load_dotenv()
 
-from extensions import db, login_manager, migrate, mail
+from extensions import db, login_manager, migrate, mail, cache
 from flask_socketio import SocketIO, join_room  # noqa: F401
 from flask_login import current_user
-from datetime import datetime
 from config import config
 
-# Configure logging
+# Configure logging (stdout always; file log when writable)
+_log_handlers = [logging.StreamHandler()]
+try:
+    _log_handlers.append(logging.FileHandler("skillswap.log"))
+except OSError:
+    pass
+
 logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s - %(name)s - %(levelname)s - %(message)s",
-    handlers=[logging.FileHandler("skillswap.log"), logging.StreamHandler()],
+    handlers=_log_handlers,
 )
 logger = logging.getLogger(__name__)
 
@@ -30,41 +39,93 @@ app.config.from_object(cfg)
 if hasattr(cfg, "init_app"):
     cfg.init_app(app)
 
-# Limit file uploads to 2MB
+# Respect reverse-proxy headers (Render / Nginx HTTPS + real client IP)
+app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1, x_port=1)
+
+# Limit file uploads to 2MB and guarantee upload folders exist
 app.config["MAX_CONTENT_LENGTH"] = 2 * 1024 * 1024
+for _folder in (
+    os.path.join(app.root_path, "static", "profile_pics"),
+    os.path.join(app.root_path, "static", "portfolio_pics"),
+):
+    os.makedirs(_folder, exist_ok=True)
 
 db.init_app(app)
 migrate.init_app(app, db, render_as_batch=True)
 mail.init_app(app)
 login_manager.init_app(app)
 login_manager.login_view = "auth.login"
+cache.init_app(app)
 
-
-# 🔥 Initialize CSRF Protection
+# CSRF Protection
 csrf = CSRFProtect(app)
 
-# 🔥 Initialize Limiter
+# Rate Limiter
 from extensions import limiter, socketio  # noqa: E402
 
 limiter.init_app(app)
 
-# 🔥 Initialize SocketIO
-socketio.init_app(app, cors_allowed_origins="*")
+# SocketIO (supports Redis message_queue for multi-instance load balancing)
+_cors_raw = os.getenv("CORS_ALLOWED_ORIGINS", "*").strip()
+_cors_origins = (
+    "*"
+    if _cors_raw == "*"
+    else [origin.strip() for origin in _cors_raw.split(",") if origin.strip()]
+)
+_sio_kwargs = {"cors_allowed_origins": _cors_origins}
+if app.config.get("SOCKETIO_MESSAGE_QUEUE"):
+    _sio_kwargs["message_queue"] = app.config["SOCKETIO_MESSAGE_QUEUE"]
+socketio.init_app(app, **_sio_kwargs)
 
 # Import models and routes AFTER initializing app
 import models  # noqa: E402, F401
 import events  # noqa: E402, F401
-from routes import main_bp, auth_bp, user_bp, swap_bp, chat_bp  # noqa: E402
+from routes import main_bp, auth_bp, user_bp, swap_bp, chat_bp, adv_bp  # noqa: E402
 
-# Register Blueprints
 app.register_blueprint(main_bp)
 app.register_blueprint(auth_bp)
 app.register_blueprint(user_bp)
 app.register_blueprint(swap_bp)
 app.register_blueprint(chat_bp)
+app.register_blueprint(adv_bp)
+
 
 # ----------------------------
-# 📱 PWA ROOT ENDPOINTS (Service Worker & Manifest)
+# HEALTHCHECK & SECURITY HEADERS
+# ----------------------------
+@app.route("/health")
+@limiter.exempt
+def healthcheck():
+    """Lightweight liveness/readiness endpoint for load balancers & cache monitoring."""
+    try:
+        db.session.execute(text("SELECT 1"))
+        return jsonify({
+            "status": "ok",
+            "database": "ok",
+            "cache": app.config.get("CACHE_TYPE", "SimpleCache"),
+            "pubsub": "redis" if app.config.get("SOCKETIO_MESSAGE_QUEUE") else "local",
+            "instance": os.getenv("RENDER_INSTANCE_ID", socket.gethostname()),
+            "worker_pid": os.getpid(),
+        }), 200
+    except Exception as e:
+        logger.error(f"Healthcheck database failure: {e}")
+        return jsonify({"status": "error", "database": "unavailable"}), 503
+
+
+@app.after_request
+def add_security_headers(response):
+    response.headers.setdefault("X-Content-Type-Options", "nosniff")
+    response.headers.setdefault("X-Frame-Options", "SAMEORIGIN")
+    response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+    if request.path.startswith("/static/"):
+        response.headers.setdefault("Cache-Control", "public, max-age=86400")
+    elif request.path == "/sw.js":
+        response.headers["Cache-Control"] = "no-cache"
+    return response
+
+
+# ----------------------------
+# PWA ROOT ENDPOINTS (Service Worker & Manifest)
 # ----------------------------
 @app.route("/sw.js")
 def service_worker():
@@ -78,23 +139,31 @@ def service_worker():
 def manifest():
     return send_from_directory("static", "manifest.json")
 
-# For readability in the current file if needed (optional, but good for context)  # noqa: E501
-from models import ChatMessage, SwapRequest, Badge  # noqa: E402
+
+from models import ChatMessage, SwapRequest, Badge, utc_now  # noqa: E402
 
 # ----------------------------
-# DATABASE INITIALIZATION
+# DATABASE INITIALIZATION (Safe with `flask db upgrade` on fresh Postgres)
 # ----------------------------
+_is_db_cli = len(sys.argv) > 1 and sys.argv[1] in ("db", "migrate", "upgrade")
+_db_uri = app.config.get("SQLALCHEMY_DATABASE_URI", "")
+
 with app.app_context():
-    db.create_all()
+    if _db_uri.startswith("sqlite") and not _is_db_cli:
+        db.create_all()
+
     try:
-        from seed import seed_badges
-        seed_badges()
+        inspector = inspect(db.engine)
+        if inspector.has_table("badge"):
+            from seed import seed_badges
+
+            seed_badges()
     except Exception as e:
-        logger.warning(f"Badge seeding skipped or already completed: {e}")
+        logger.warning(f"Badge seeding skipped: {e}")
 
 
 # ----------------------------
-# 🔔 UNREAD COUNT CONTEXT
+# UNREAD COUNT CONTEXT
 # ----------------------------
 @app.context_processor
 def inject_unread_count():
@@ -116,10 +185,8 @@ def inject_unread_count():
 
 
 # ----------------------------
-# 🔥 SOCKET.IO EVENTS
+# SOCKET.IO EVENTS
 # ----------------------------
-
-
 @socketio.on("join_room")
 def handle_join_room(room):
     join_room(str(room))
@@ -134,7 +201,7 @@ def handle_send_message(data):
         swap_id=data["swap_id"],
         sender_id=current_user.id,
         message=data["message"],
-        created_at=datetime.utcnow(),
+        created_at=utc_now(),
         is_read=False,
     )
 
@@ -148,8 +215,6 @@ def handle_send_message(data):
     )
 
 
-# ----------------------------
-# RUN APP
-# ----------------------------
 if __name__ == "__main__":
-    socketio.run(app, debug=True, allow_unsafe_werkzeug=True)
+    is_dev = os.getenv("FLASK_ENV", "development") != "production"
+    socketio.run(app, debug=is_dev, allow_unsafe_werkzeug=is_dev)

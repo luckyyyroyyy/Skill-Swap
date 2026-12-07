@@ -1,0 +1,24 @@
+name: Keep Render Backend Awake
+
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+
+jobs:
+  ping-health:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping SkillSwap /health endpoint
+        run: |
+          TARGET_URL="${{ vars.APP_HEALTH_URL }}"
+          if [ -z "$TARGET_URL" ]; then
+            TARGET_URL="https://skillswap-pro.onrender.com/health"
+          fi
+          echo "Pinging $TARGET_URL at $(date -u)"
+          STATUS=$(curl -sS -o /tmp/health.json -w "%{http_code}" --retry 2 --max-time 25 "$TARGET_URL" || true)
+          echo "HTTP Status: $STATUS"
+          cat /tmp/health.json 2>/dev/null || true
+          if [ "$STATUS" != "200" ]; then
+            echo "Warning: service returned HTTP $STATUS (may still be waking or URL not yet deployed)"
+          fi

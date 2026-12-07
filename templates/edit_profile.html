@@ -67,9 +67,9 @@
                 <h3 class="text-sm font-900 text-[#1C1C1C]">Social & Links</h3>
                 <div class="space-y-1.5">
                     <label class="text-xs font-800 text-[#1C1C1C] uppercase tracking-wider">GitHub Username</label>
-                    <div class="flex">
-                        <span class="inline-flex items-center px-3 rounded-l-xl border-2 border-r-0 border-[#1C1C1C] bg-[#FFC400] text-[#1C1C1C] font-700 text-sm">github.com/</span>
-                        {{ form.github_username(class="form-input rounded-l-none", placeholder="username") }}
+                    <div class="flex min-w-0">
+                        <span class="inline-flex items-center px-3 rounded-l-xl border-2 border-r-0 border-[#1C1C1C] bg-[#FFC400] text-[#1C1C1C] font-700 text-xs sm:text-sm shrink-0">github.com/</span>
+                        {{ form.github_username(class="form-input rounded-l-none min-w-0 flex-1", placeholder="username") }}
                     </div>
                 </div>
                 <div class="space-y-1.5">
@@ -96,7 +96,7 @@
 
             <div class="space-y-3">
                 {% for slot in current_user.availability %}
-                    <div class="flex items-center justify-between bg-[#FFC400] p-3 rounded-xl border-2 border-[#1C1C1C] shadow-[0_2px_0_#1C1C1C]">
+                    <div class="flex flex-wrap items-center justify-between gap-2 bg-[#FFC400] p-3 rounded-xl border-2 border-[#1C1C1C] shadow-[0_2px_0_#1C1C1C]">
                         <div class="text-sm font-700">
                             {% set days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"] %}
                             <span class="text-[#1C1C1C] font-900">{{ days[slot.day_of_week] }}</span>
@@ -146,9 +146,9 @@
                             <div class="w-full h-24 rounded-lg bg-cover bg-center mb-2 border border-[#1C1C1C]" style="background-image: url('{{ url_for('static', filename='portfolio_pics/' ~ p.image_url) }}')"></div>
                         {% endif %}
                         <div class="text-sm font-800 truncate text-[#1C1C1C]">{{ p.title }}</div>
-                        <form method="POST" action="{{ url_for('user.remove_portfolio_project', project_id=p.id) }}" class="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                        <form method="POST" action="{{ url_for('user.remove_portfolio_project', project_id=p.id) }}" class="absolute top-2 right-2 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">
                             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                            <button type="submit" class="w-6 h-6 rounded-md bg-[#FF4F00] border border-[#1C1C1C] text-[#FFFFFF] flex items-center justify-center text-xs hover:bg-[#1C1C1C] shadow-sm font-800">✕</button>
+                            <button type="submit" class="w-7 h-7 sm:w-6 sm:h-6 rounded-md bg-[#FF4F00] border border-[#1C1C1C] text-[#FFFFFF] flex items-center justify-center text-xs hover:bg-[#1C1C1C] shadow-sm font-800">✕</button>
                         </form>
                     </div>
                 {% else %}

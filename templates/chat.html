@@ -4,14 +4,14 @@
 <div class="max-w-3xl mx-auto animate-fade-up">
 
     <!-- Chat Header -->
-    <div class="flex items-center justify-between mb-6">
-        <div class="flex items-center gap-4">
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-4 sm:mb-6">
+        <div class="flex items-center gap-3 sm:gap-4 min-w-0">
             <a href="{{ url_for('user.dashboard') }}"
-               class="w-10 h-10 glass-panel flex items-center justify-center hover:bg-[#FFC400] transition-colors text-lg text-[#1C1C1C] font-900">
+               class="w-10 h-10 shrink-0 glass-panel flex items-center justify-center hover:bg-[#FFC400] transition-colors text-lg text-[#1C1C1C] font-900">
                 ←
             </a>
-            <div>
-                <h2 class="text-xl font-900 text-[#1C1C1C]">
+            <div class="min-w-0">
+                <h2 class="text-lg sm:text-xl font-900 text-[#1C1C1C] truncate">
                     Chat with <span class="text-[#FF4F00]">{{ other_user.username }}</span>
                 </h2>
                 <div class="flex items-center gap-2 mt-0.5">
@@ -20,7 +20,7 @@
                 </div>
             </div>
         </div>
-        <div class="flex items-center gap-2">
+        <div class="flex items-center gap-2 shrink-0">
             <a href="{{ url_for('swap.workspace', swap_id=swap.id) }}"
                class="btn-premium magnetic px-3 py-2 text-xs font-800 flex items-center gap-1">
                <span>🚀</span>
@@ -42,16 +42,16 @@
     </div>
 
     <!-- Chat Window -->
-    <div class="glass-card radial-glow rounded-3xl flex flex-col overflow-hidden h-[calc(100dvh-220px)] sm:h-[72vh]">
+    <div class="glass-card radial-glow rounded-3xl flex flex-col overflow-hidden h-[calc(100dvh-235px)] min-h-[360px] sm:h-[70vh]">
 
         <!-- Messages -->
-        <div id="chat-box" class="flex-1 overflow-y-auto p-6 space-y-4 bg-[#FFFFFF]">
+        <div id="chat-box" class="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4 bg-[#FFFFFF]">
             {% for message in messages %}
                 {% if message.sender_id == current_user.id %}
                     <!-- Self -->
                     <div class="flex justify-end">
-                        <div class="max-w-[72%] space-y-1">
-                            <div class="chat-bubble-self px-5 py-3 text-sm leading-relaxed text-[#FFFFFF] font-600
+                        <div class="max-w-[85%] sm:max-w-[72%] space-y-1">
+                            <div class="chat-bubble-self px-4 sm:px-5 py-2.5 sm:py-3 text-sm leading-relaxed text-[#FFFFFF] font-600 break-words
                                         hover:scale-[1.01] transition-transform">
                                 {{ message.message }}
                             </div>
@@ -62,8 +62,8 @@
                     <!-- Other -->
                     <div class="flex justify-start gap-2.5">
                         <div class="avatar shrink-0 mt-1 font-800">{{ other_user.username[0]|upper }}</div>
-                        <div class="max-w-[72%] space-y-1">
-                            <div class="chat-bubble-other px-5 py-3 text-sm leading-relaxed text-[#1C1C1C] font-600
+                        <div class="max-w-[85%] sm:max-w-[72%] space-y-1">
+                            <div class="chat-bubble-other px-4 sm:px-5 py-2.5 sm:py-3 text-sm leading-relaxed text-[#1C1C1C] font-600 break-words
                                         hover:scale-[1.01] transition-transform">
                                 {{ message.message }}
                             </div>
@@ -72,21 +72,21 @@
                     </div>
                 {% endif %}
             {% else %}
-                <div class="flex items-center justify-center h-full text-[#1C1C1C] opacity-75 text-sm italic font-600">
+                <div class="flex items-center justify-center h-full text-[#1C1C1C] opacity-75 text-sm italic font-600 text-center px-4">
                     Start your skill exchange conversation! 👋
                 </div>
             {% endfor %}
         </div>
 
         <!-- Input Bar -->
-        <div class="chat-input-bar p-4">
-            <form method="POST" class="flex gap-3" id="chat-form">
+        <div class="chat-input-bar p-3 sm:p-4">
+            <form method="POST" class="flex gap-2 sm:gap-3" id="chat-form">
                 {{ form.csrf_token }}
                 <input type="text" name="content"
                        placeholder="Share your expertise or ask a question…"
-                       class="form-input flex-1 py-3 rounded-2xl text-sm"
+                       class="form-input min-w-0 flex-1 py-2.5 sm:py-3 rounded-2xl text-sm"
                        autocomplete="off" required>
-                <button type="submit" class="btn-premium magnetic px-5 py-3 text-sm rounded-2xl shrink-0">
+                <button type="submit" class="btn-premium magnetic px-4 sm:px-5 py-2.5 sm:py-3 text-sm rounded-2xl shrink-0">
                     Send 📤
                 </button>
             </form>
@@ -113,8 +113,8 @@
             if (isSelf) {
                 msgDiv.className = 'flex justify-end';
                 msgDiv.innerHTML = `
-                    <div class="max-w-[72%] space-y-1">
-                        <div class="chat-bubble-self px-5 py-3 text-sm leading-relaxed text-[#FFFFFF] font-600 hover:scale-[1.01] transition-transform">
+                    <div class="max-w-[85%] sm:max-w-[72%] space-y-1">
+                        <div class="chat-bubble-self px-4 sm:px-5 py-2.5 sm:py-3 text-sm leading-relaxed text-[#FFFFFF] font-600 break-words hover:scale-[1.01] transition-transform">
                             ${data.message}
                         </div>
                         <div class="text-[10px] text-right text-[#1C1C1C] font-700 px-2">You</div>
@@ -124,8 +124,8 @@
                 msgDiv.className = 'flex justify-start gap-2.5';
                 msgDiv.innerHTML = `
                     <div class="avatar shrink-0 mt-1">${data.avatar}</div>
-                    <div class="max-w-[72%] space-y-1">
-                        <div class="chat-bubble-other px-5 py-3 text-sm leading-relaxed text-[#1C1C1C] font-600 hover:scale-[1.01] transition-transform">
+                    <div class="max-w-[85%] sm:max-w-[72%] space-y-1">
+                        <div class="chat-bubble-other px-4 sm:px-5 py-2.5 sm:py-3 text-sm leading-relaxed text-[#1C1C1C] font-600 break-words hover:scale-[1.01] transition-transform">
                             ${data.message}
                         </div>
                         <div class="text-[10px] text-[#1C1C1C] font-700 px-2">${data.sender_name}</div>

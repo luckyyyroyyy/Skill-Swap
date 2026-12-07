@@ -1,0 +1,233 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="max-w-6xl mx-auto space-y-10 animate-fade-up">
+
+    <!-- =========================================================================
+         1. COHORT AUDITORIUM SPOTLIGHT BANNER (Magazine / Event Stage Aesthetic)
+         ========================================================================= -->
+    <section class="grid lg:grid-cols-12 gap-5 items-stretch">
+        <!-- Left Intro Stage (5 cols) -->
+        <div class="lg:col-span-5 bg-[#FFC400] border-2 border-[#1C1C1C] rounded-3xl p-6 sm:p-8 shadow-[0_5px_0_#1C1C1C] flex flex-col justify-between gap-6">
+            <div class="space-y-3">
+                <div class="inline-block px-3 py-1 rounded-full bg-[#1C1C1C] text-[#FFFFFF] text-[10px] font-900 uppercase tracking-widest">
+                    1-to-Many Cohort Stage
+                </div>
+                <h1 class="text-3xl sm:text-4xl font-900 text-[#1C1C1C] leading-tight">
+                    Live Micro-<span class="text-[#FF4F00]">Workshops</span>
+                </h1>
+                <p class="text-xs sm:text-sm font-600 text-[#1C1C1C] leading-relaxed">
+                    Reserve a seat in small-group live sessions or teach an interactive cohort to earn pooled Time-Bank Credits.
+                </p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2.5">
+                <a href="#host-workshop-stage" class="btn-premium px-4 py-2.5 text-xs font-900">
+                    🎙️ Host a Workshop ↓
+                </a>
+                <a href="{{ url_for('user.dashboard') }}" class="btn-outline px-4 py-2.5 text-xs font-800 bg-[#FFFFFF]">
+                    ← Dashboard
+                </a>
+            </div>
+        </div>
+
+        <!-- Right Featured Next Session Card (7 cols) -->
+        <div class="lg:col-span-7 bg-[#FFFFFF] border-2 border-[#1C1C1C] rounded-3xl p-6 sm:p-8 shadow-[0_5px_0_#1C1C1C] flex flex-col justify-between gap-5">
+            {% if upcoming %}
+            {% set next_ws = upcoming[0] %}
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="px-3 py-1 rounded-full bg-[#FF4F00] text-[#FFFFFF] border-2 border-[#1C1C1C] text-[10px] font-900 uppercase tracking-wider">
+                    ★ Featured Next Cohort
+                </span>
+                <span class="px-3 py-1 rounded-full bg-[#FFC400] text-[#1C1C1C] border-2 border-[#1C1C1C] text-xs font-900">
+                    🪙 {{ next_ws.credit_cost }} Credit Entry
+                </span>
+            </div>
+
+            <div class="space-y-2">
+                <div class="text-xs font-900 text-[#FF4F00] uppercase tracking-wider">{{ next_ws.category }} • Hosted by @{{ next_ws.host.username }}</div>
+                <h2 class="text-2xl sm:text-3xl font-900 text-[#1C1C1C]">{{ next_ws.title }}</h2>
+                <p class="text-xs sm:text-sm text-[#1C1C1C] opacity-85 font-500 leading-relaxed">{{ next_ws.description }}</p>
+            </div>
+
+            <div class="space-y-2">
+                <div class="flex items-center justify-between text-xs font-900 text-[#1C1C1C]">
+                    <span>📅 {{ next_ws.scheduled_at.strftime('%a, %b %d at %H:%M UTC') }}</span>
+                    <span>🪑 {{ next_ws.enrollments|length }} / {{ next_ws.max_seats }} seats filled</span>
+                </div>
+                {% set pct = ((next_ws.enrollments|length / next_ws.max_seats) * 100)|round|int if next_ws.max_seats else 0 %}
+                <div class="w-full h-3 rounded-full bg-[#FFFFFF] border-2 border-[#1C1C1C] overflow-hidden">
+                    <div class="h-full bg-[#FF4F00]" style="width: {{ pct }}%"></div>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap gap-2.5 pt-1">
+                {% if next_ws.host_id == current_user.id %}
+                <a href="{{ url_for('adv.workshop_room', workshop_id=next_ws.id) }}" class="btn-premium px-5 py-2.5 text-xs font-900">📹 Launch Live Room</a>
+                <form method="POST" action="{{ url_for('adv.complete_workshop', workshop_id=next_ws.id) }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="btn-warm px-5 py-2.5 text-xs font-900">✅ Finish & Settle Pool</button>
+                </form>
+                {% elif next_ws.id in enrolled_ids %}
+                <a href="{{ url_for('adv.workshop_room', workshop_id=next_ws.id) }}" class="btn-premium px-5 py-2.5 text-xs font-900">📹 Enter Cohort Room</a>
+                {% else %}
+                <form method="POST" action="{{ url_for('adv.enroll_workshop', workshop_id=next_ws.id) }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="btn-premium px-6 py-2.5 text-xs font-900">🎟️ Reserve Seat Now ({{ next_ws.credit_cost }} 🪙)</button>
+                </form>
+                {% endif %}
+            </div>
+            {% else %}
+            <div class="flex-1 flex flex-col items-center justify-center text-center py-8 space-y-3">
+                <div class="text-5xl">🎓</div>
+                <h2 class="text-xl font-900 text-[#1C1C1C]">The Cohort Stage Is Open</h2>
+                <p class="text-xs sm:text-sm text-[#1C1C1C] opacity-80 max-w-md font-500">
+                    No live workshops are currently scheduled. Be the mentor on stage — schedule a 1-to-many session below!
+                </p>
+                <a href="#host-workshop-stage" class="btn-premium px-5 py-2.5 text-xs font-900">Schedule First Session ↓</a>
+            </div>
+            {% endif %}
+        </div>
+    </section>
+
+    <!-- =========================================================================
+         2. AGENDA TIMELINE SCHEDULE (Tear-Off Calendar Blocks + Seat Bars)
+         ========================================================================= -->
+    <section class="space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-xl sm:text-2xl font-900 text-[#1C1C1C]">Session Schedule & Calendar</h2>
+            <span class="px-3 py-1 rounded-full bg-[#FFFFFF] border-2 border-[#1C1C1C] text-xs font-900 text-[#FF4F00]">
+                {{ upcoming|length }} Upcoming Sessions
+            </span>
+        </div>
+
+        <div class="space-y-4">
+            {% for ws in upcoming %}
+            <div class="bg-[#FFFFFF] border-2 border-[#1C1C1C] rounded-3xl p-4 sm:p-5 shadow-[0_4px_0_#1C1C1C] flex flex-col md:flex-row items-stretch md:items-center gap-4">
+                <!-- Tear-Off Calendar Block -->
+                <div class="flex md:flex-col items-center justify-between md:justify-center bg-[#1C1C1C] text-[#FFFFFF] rounded-2xl px-4 py-3 md:w-28 shrink-0 text-center border-2 border-[#1C1C1C]">
+                    <div class="text-[11px] font-900 uppercase tracking-widest text-[#FFC400]">{{ ws.scheduled_at.strftime('%b') }}</div>
+                    <div class="text-2xl sm:text-3xl font-900 leading-none my-0.5">{{ ws.scheduled_at.strftime('%d') }}</div>
+                    <div class="text-[11px] font-800 text-[#FFFFFF]">{{ ws.scheduled_at.strftime('%H:%M') }}</div>
+                </div>
+
+                <!-- Event Body -->
+                <div class="flex-1 min-w-0 space-y-2">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span class="px-2.5 py-0.5 rounded-full bg-[#FFC400] border border-[#1C1C1C] text-[10px] font-900 text-[#1C1C1C]">{{ ws.category }}</span>
+                        <span class="px-2.5 py-0.5 rounded-full bg-[#FF4F00] border border-[#1C1C1C] text-[10px] font-900 text-[#FFFFFF]">🪙 {{ ws.credit_cost }} Credit</span>
+                        <span class="text-xs font-800 text-[#1C1C1C]">⏱️ {{ ws.duration_minutes }} mins</span>
+                        <span class="text-xs font-800 text-[#1C1C1C]">• Host: <a href="{{ url_for('user.profile', username=ws.host.username) }}" class="text-[#FF4F00] underline">@{{ ws.host.username }}</a></span>
+                    </div>
+                    <h3 class="text-lg font-900 text-[#1C1C1C]">{{ ws.title }}</h3>
+                    <p class="text-xs sm:text-sm text-[#1C1C1C] opacity-85 font-500">{{ ws.description }}</p>
+
+                    <!-- Seat Capacity Meter -->
+                    {% set fill_pct = ((ws.enrollments|length / ws.max_seats) * 100)|round|int if ws.max_seats else 0 %}
+                    <div class="flex items-center gap-3 pt-1 max-w-md">
+                        <div class="flex-1 h-2.5 rounded-full bg-[#FFFFFF] border border-[#1C1C1C] overflow-hidden">
+                            <div class="h-full bg-[#FFC400]" style="width: {{ fill_pct }}%"></div>
+                        </div>
+                        <span class="text-[11px] font-900 text-[#1C1C1C] shrink-0">{{ ws.enrollments|length }}/{{ ws.max_seats }} seats</span>
+                    </div>
+                </div>
+
+                <!-- Right Controls -->
+                <div class="flex flex-row md:flex-col gap-2 md:w-44 shrink-0">
+                    {% if ws.host_id == current_user.id %}
+                    <a href="{{ url_for('adv.workshop_room', workshop_id=ws.id) }}" class="btn-premium flex-1 py-2.5 text-xs font-900 text-center">📹 Open Room</a>
+                    <form method="POST" action="{{ url_for('adv.complete_workshop', workshop_id=ws.id) }}" class="flex-1">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button type="submit" class="btn-warm w-full py-2.5 text-xs font-900">✅ Finish</button>
+                    </form>
+                    {% elif ws.id in enrolled_ids %}
+                    <a href="{{ url_for('adv.workshop_room', workshop_id=ws.id) }}" class="btn-premium w-full py-2.5 text-xs font-900 text-center">📹 Join Room</a>
+                    {% else %}
+                    <form method="POST" action="{{ url_for('adv.enroll_workshop', workshop_id=ws.id) }}" class="w-full">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button type="submit" class="btn-warm w-full py-2.5 text-xs font-900">🎟️ Reserve ({{ ws.credit_cost }} 🪙)</button>
+                    </form>
+                    {% endif %}
+                </div>
+            </div>
+            {% else %}
+            <div class="bg-[#FFFFFF] border-2 border-dashed border-[#1C1C1C] rounded-3xl p-8 text-center text-xs font-700 text-[#1C1C1C]">
+                No upcoming scheduled workshops yet. Use the Host Studio below to publish one!
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+
+    <!-- =========================================================================
+         3. HOST STUDIO PANEL (Full-Width Horizontal Multi-Step Form)
+         ========================================================================= -->
+    <section id="host-workshop-stage" class="bg-[#FFFFFF] border-2 border-[#1C1C1C] rounded-3xl shadow-[0_5px_0_#1C1C1C] overflow-hidden">
+        <div class="px-6 py-4 bg-[#1C1C1C] text-[#FFFFFF] flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-base sm:text-lg font-900 flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded bg-[#FF4F00] text-xs">HOST STUDIO</span>
+                Schedule a Group Micro-Workshop
+            </h2>
+            <span class="text-xs font-700 text-[#FFC400]">Earn pooled credits + +60 XP on completion</span>
+        </div>
+
+        <form method="POST" action="{{ url_for('adv.create_workshop') }}" class="p-6 sm:p-7 grid sm:grid-cols-2 lg:grid-cols-12 gap-4">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="lg:col-span-5 space-y-1">
+                <label class="text-xs font-800 uppercase tracking-wider text-[#1C1C1C]">Workshop Title</label>
+                <input type="text" name="title" required placeholder="e.g. FastAPI + WebSockets Crash Course" class="form-input text-sm">
+            </div>
+            <div class="lg:col-span-3 space-y-1">
+                <label class="text-xs font-800 uppercase tracking-wider text-[#1C1C1C]">Category</label>
+                <select name="category" class="form-input text-xs">
+                    {% for cat in ['Programming', 'Design', 'Business', 'Languages', 'Music', 'Fitness', 'Lifestyle', 'Other'] %}
+                    <option value="{{ cat }}">{{ cat }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="lg:col-span-4 space-y-1">
+                <label class="text-xs font-800 uppercase tracking-wider text-[#1C1C1C]">Date & Time</label>
+                <input type="datetime-local" name="scheduled_at" required class="form-input text-xs">
+            </div>
+
+            <div class="sm:col-span-2 lg:col-span-6 space-y-1">
+                <label class="text-xs font-800 uppercase tracking-wider text-[#1C1C1C]">Agenda / Deliverables</label>
+                <input type="text" name="description" required placeholder="What will attendees build or learn?" class="form-input text-sm">
+            </div>
+            <div class="lg:col-span-2 space-y-1">
+                <label class="text-xs font-800 uppercase tracking-wider text-[#1C1C1C]">Max Seats</label>
+                <input type="number" name="max_seats" min="2" max="25" value="6" class="form-input text-xs">
+            </div>
+            <div class="lg:col-span-2 space-y-1">
+                <label class="text-xs font-800 uppercase tracking-wider text-[#1C1C1C]">Fee (🪙)</label>
+                <input type="number" name="credit_cost" min="1" max="10" value="1" class="form-input text-xs">
+            </div>
+            <div class="sm:col-span-2 lg:col-span-2 flex items-end">
+                <button type="submit" class="btn-premium w-full py-3 text-xs font-900">
+                    🚀 Publish
+                </button>
+            </div>
+        </form>
+    </section>
+
+    <!-- =========================================================================
+         4. COMPLETED ARCHIVE STRIP
+         ========================================================================= -->
+    {% if completed %}
+    <section class="space-y-3">
+        <h3 class="text-sm font-900 uppercase tracking-wider text-[#1C1C1C]">Recently Completed Cohorts</h3>
+        <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            {% for cw in completed %}
+            <div class="p-4 rounded-2xl bg-[#FFFFFF] border-2 border-[#1C1C1C] flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                    <div class="text-xs font-900 text-[#1C1C1C] truncate">{{ cw.title }}</div>
+                    <div class="text-[11px] font-700 text-[#FF4F00]">@{{ cw.host.username }} • {{ cw.enrollments|length }} learners</div>
+                </div>
+                <span class="px-2 py-0.5 rounded-full bg-[#FFC400] border border-[#1C1C1C] text-[10px] font-900 shrink-0">Done</span>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+</div>
+
+{% endblock %}
