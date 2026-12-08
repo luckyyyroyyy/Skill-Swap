@@ -1,0 +1,74 @@
+name: SkillSwap CI Pipeline
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  test-and-audit:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt pytest flake8
+
+      - name: Check Python syntax & fatal lint errors
+        run: |
+          python -m compileall -q .
+          flake8 . --count --select=E9,F63,F7,F82 --show-source --statistics --exclude=venv,.venv,migrations
+
+      - name: Audit Jinja2 templates & 4-color palette
+        run: |
+          python -c "
+          import glob, re, jinja2
+          env = jinja2.Environment(loader=jinja2.FileSystemLoader('templates'))
+          templates = sorted(glob.glob('templates/*.html'))
+          for t in templates:
+              env.parse(open(t, encoding='utf-8').read())
+
+          allowed = {'#FF4F00', '#FFC400', '#FFFFFF', '#1C1C1C'}
+          old_tw = re.compile(r'\b(?:slate|cyan|sky|indigo|purple|pink|emerald|amber|red|blue|green|teal|rose|violet|gray|zinc|neutral|stone)-\d{2,3}\b')
+          hex_re = re.compile(r'#[0-9A-Fa-f]{6}\b')
+
+          bad_hexes, bad_tw = [], []
+          for p in templates + glob.glob('static/css/*.css') + ['static/manifest.json'] + glob.glob('routes/*.py'):
+              txt = open(p, encoding='utf-8').read()
+              bad_hexes += [(p, h) for h in hex_re.findall(txt) if h.upper() not in allowed]
+              bad_tw += [(p, c) for c in old_tw.findall(txt)]
+
+          assert not bad_hexes, f'Disallowed hex colors: {bad_hexes}'
+          assert not bad_tw, f'Old Tailwind classes: {bad_tw}'
+          print(f'Templates & 4-Color Audit OK ({len(templates)} templates)')
+          "
+
+      - name: Test clean Alembic database migration chain
+        env:
+          FLASK_ENV: testing
+          DATABASE_URL: sqlite:///ci_migration_check.db
+          SECRET_KEY: ci-migration-secret-key
+        run: |
+          rm -f ci_migration_check.db
+          python -m flask db upgrade
+          rm -f ci_migration_check.db
+
+      - name: Run full pytest suite
+        env:
+          FLASK_ENV: testing
+          DATABASE_URL: sqlite:///:memory:
+          SECRET_KEY: ci-test-secret-key
+        run: |
+          python -m pytest test_app.py -v

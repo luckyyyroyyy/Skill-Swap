@@ -1,4 +1,5 @@
 <p align="center">
+  <img src="https://github.com/luckyyyroyyy/Skill-Swap/actions/workflows/ci.yml/badge.svg" />
   <img src="https://img.shields.io/badge/Python-3.11+-1C1C1C?style=for-the-badge&logo=python&logoColor=FFC400" />
   <img src="https://img.shields.io/badge/Flask-3.1.2-FF4F00?style=for-the-badge&logo=flask&logoColor=white" />
   <img src="https://img.shields.io/badge/PostgreSQL%20%2F%20SQLite-1C1C1C?style=for-the-badge&logo=postgresql&logoColor=FFC400" />
@@ -129,6 +130,7 @@
 ```text
 Skills-Swap/
 ├── .github/workflows/
+│   ├── ci.yml                # Automated CI: lint, Jinja/color audit, Alembic & pytest
 │   └── keep_alive.yml        # 5-minute /health ping workflow for Render uptime
 ├── migrations/
 │   ├── versions/             # Alembic migration scripts (up to d4e8f1a29b0c)
