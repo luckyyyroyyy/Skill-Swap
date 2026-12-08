@@ -14,6 +14,7 @@
 </p>
 
 <p align="center">
+  <a href="https://skill-swap-48ri.onrender.com" target="_blank">🌐 Live Demo</a> •
   <a href="#features-">Features</a> •
   <a href="#tech-stack-">Tech Stack</a> •
   <a href="#setup--installation-">Setup</a> •
@@ -27,7 +28,7 @@
 ## Features ✨
 
 ### 🔐 Authentication, Google OAuth & Persistent Sessions
-- **Sign up / Continue with Google (OAuth 2.0)** — CSRF-protected `state` validation, automatic unique username generation, and automatic Google profile picture sync across Dashboard, Navbar, and Profile views.
+- **Sign up / Continue with Google (OAuth 2.0)** — CSRF-protected `state` validation, automatic unique username generation, automatic Google profile picture sync across Dashboard/Navbar/Profile, and a full-screen calligraphy welcome transition (`oauth_welcome.html`).
 - **Email/Password Auth** — Werkzeug password hashing, persistent login sessions (`7-day` permanent sessions + `30-day` secure `remember_me` cookies), and styled HTML password-reset emails via Gmail SMTP.
 - **Smart Route Guards** — Authenticated users visiting `/` (`Explore`) automatically redirect to `/dashboard`, and public landing navigation links hide once signed in.
 - **Security Hardening** — Global CSRF protection (`Flask-WTF`), `Flask-Limiter` rate limiting, `ProxyFix` reverse-proxy awareness, and strict HTTP security headers (`X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`).
@@ -152,7 +153,7 @@ Skills-Swap/
 │   ├── portfolio_pics/       # Uploaded portfolio thumbnails
 │   ├── manifest.json         # PWA manifest
 │   └── sw.js                 # Service worker
-├── templates/                # 20 Jinja2 HTML templates (100% mobile responsive)
+├── templates/                # 22 Jinja2 HTML templates (100% mobile responsive)
 ├── app.py                    # App factory, ProxyFix, Redis pub/sub, /health, security headers
 ├── config.py                 # Development, Production & Testing configs
 ├── events.py                 # Socket.IO handlers (chat, code, whiteboard, cursor, syllabus)
@@ -236,12 +237,13 @@ Covers **33 test cases** across authentication, Google OAuth + avatar sync, expl
 
 ## Production Deployment on Render 🌐
 
-1. Push your repository to GitHub (`origin/main`).
-2. In [Render](https://render.com), select **New + → Web Service** (or Blueprint) and connect the repository (uses `gthread -w 1 --threads 20` + `simple-websocket`).
-3. Set your environment variables in Render (`GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `CORS_ALLOWED_ORIGINS`, optional `MAIL_*`, and optional `REDIS_URL` for multi-instance scaling).
-4. Add `https://<your-render-url>/auth/google/callback` to Google Cloud Console's Authorized Redirect URIs.
-5. *(Optional)* Set `APP_HEALTH_URL` in GitHub Repo **Settings → Variables → Actions** (and/or add an external monitor on [cron-job.org](https://cron-job.org) / [UptimeRobot](https://uptimerobot.com)) to keep the service awake every 5 minutes.
-6. For custom VPS/multi-instance load balancing, run multiple workers with `REDIS_URL` behind [nginx.conf](nginx.conf).
+1. Push your repository to GitHub (`origin/main`) — [ci.yml](.github/workflows/ci.yml) runs lint, template/palette audit, Alembic migrations, and all 33 tests automatically.
+2. Create a free PostgreSQL database on [Neon](https://neon.tech) (configured in [config.py](config.py) with `pool_pre_ping` & `pool_recycle` for serverless resilience) or use Render Blueprint ([render.yaml](render.yaml)).
+3. In [Render](https://render.com), select **New + → Web Service**, connect the repository, and run `flask db upgrade && gunicorn --worker-class gthread -w 1 --threads 20 --bind 0.0.0.0:$PORT app:app` with health check path `/health`.
+4. Set environment variables (`FLASK_ENV=production`, `SECRET_KEY`, `DATABASE_URL`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `CORS_ALLOWED_ORIGINS`, optional `MAIL_*`, and optional `REDIS_URL`).
+5. Add `https://<your-render-url>/auth/google/callback` to Google Cloud Console's Authorized Redirect URIs.
+6. Keep-alive monitoring runs automatically every 5 minutes via [.github/workflows/keep_alive.yml](.github/workflows/keep_alive.yml) (set `APP_HEALTH_URL` in GitHub Repo **Settings → Variables → Actions**, or add a free 5-minute monitor on [cron-job.org](https://cron-job.org) / [UptimeRobot](https://uptimerobot.com)).
+7. For custom VPS/multi-instance load balancing, run multiple workers with `REDIS_URL` behind [nginx.conf](nginx.conf).
 
 ---
 
