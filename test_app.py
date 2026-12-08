@@ -1049,7 +1049,7 @@ class TestAdvancedFeatures:
 
         test_client.post("/login", data={"email": "test@example.com", "password": "testpassword123"})
 
-        for path in ("/dashboard", "/discover", "/discover?view=grid", "/my-swaps"):
+        for path in ("/dashboard", "/discover", "/discover?view=grid", "/my_swaps"):
             res = test_client.get(path)
             assert res.status_code == 200
             assert b"https://lh3.googleusercontent.com/peer-pic.jpg" in res.data

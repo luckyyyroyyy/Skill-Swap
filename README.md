@@ -196,7 +196,7 @@ Skills-Swap/
 | Method | Endpoint | Description |
 |--------|----------|-------------|
 | `POST` | `/send_swap/<user_id>` | Send swap request with optional time proposal |
-| `GET` | `/my-swaps`, `/accept/<id>`, `/reject/<id>`, `/complete/<id>` | Swap management & Time-Bank credit settlement |
+| `GET` | `/my_swaps`, `/accept/<id>`, `/reject/<id>`, `/complete/<id>` | Swap management & Time-Bank credit settlement |
 | `GET` | `/workspace/<swap_id>` | Live Jitsi + 4-tab collaborative studio |
 | `POST` | `/workspace/<swap_id>/save_code` | Persist code sandbox & language snapshot |
 | `POST` | `/workspace/<swap_id>/save_whiteboard` | Persist vector canvas strokes |
