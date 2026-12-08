@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "_macros.html" import render_avatar %}
 {% block content %}
 
 <div class="max-w-3xl mx-auto space-y-8 animate-fade-up">
@@ -57,9 +58,7 @@
         <div class="glass-card p-6 rounded-3xl flex flex-col justify-between gap-4">
             <div class="flex items-center justify-between gap-3">
                 <div class="flex items-center gap-3 min-w-0">
-                    <div class="w-12 h-12 rounded-2xl bg-[#FF4F00] border-2 border-[#1C1C1C] flex items-center justify-center text-lg font-900 text-[#FFFFFF] shrink-0">
-                        {{ user.username[0]|upper }}
-                    </div>
+                    {{ render_avatar(user, 'w-12 h-12', 'rounded-2xl', 'text-lg') }}
                     <div class="min-w-0">
                         <a href="{{ url_for('user.profile', username=user.username) }}" class="text-base font-900 text-[#1C1C1C] hover:text-[#FF4F00] block truncate">{{ user.username }}</a>
                         <div class="text-xs font-800 text-[#FF4F00]">⭐ {{ "%.1f"|format(user.rating) }} <span class="text-[#1C1C1C]">({{ user.total_reviews }})</span></div>
@@ -108,9 +107,7 @@
                     <!-- Top Info (Avatar + Score) -->
                     <div class="flex items-center justify-between mb-6 sm:mb-8 relative z-10">
                         <div class="flex items-center gap-3 sm:gap-4 group">
-                            <div class="w-14 h-14 sm:w-20 sm:h-20 rounded-2xl bg-[#FF4F00] border-2 border-[#1C1C1C] flex items-center justify-center text-xl sm:text-3xl font-900 shadow-[0_4px_0_#1C1C1C] group-hover:scale-105 transition-transform text-[#FFFFFF] shrink-0">
-                                {{ user.username[0]|upper }}
-                            </div>
+                            {{ render_avatar(user, 'w-14 h-14 sm:w-20 sm:h-20', 'rounded-2xl', 'text-xl sm:text-3xl', extra_cls='shadow-[0_4px_0_#1C1C1C] group-hover:scale-105 transition-transform') }}
                             <div class="min-w-0">
                                 <a href="{{ url_for('user.profile', username=user.username) }}" target="_blank" class="text-lg sm:text-2xl font-900 text-[#1C1C1C] hover:text-[#FF4F00] transition-colors block truncate">
                                     {{ user.username }}

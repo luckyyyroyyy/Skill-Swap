@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "_macros.html" import render_avatar %}
 {% block content %}
 
 <div class="max-w-7xl mx-auto space-y-6 animate-fade-up">
@@ -10,9 +11,7 @@
                 ←
             </a>
             <div class="flex items-center gap-3 min-w-0">
-                <div class="avatar w-12 h-12 font-900 text-lg shrink-0">
-                    {{ peer.username[0]|upper }}
-                </div>
+                {{ render_avatar(peer, 'w-12 h-12', 'rounded-full', 'text-lg') }}
                 <div class="min-w-0">
                     <div class="flex flex-wrap items-center gap-2">
                         <h1 class="text-lg font-900 text-[#1C1C1C] tracking-tight truncate">{{ peer.username }}</h1>

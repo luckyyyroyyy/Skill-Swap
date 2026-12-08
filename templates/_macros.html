@@ -1,0 +1,12 @@
+{% macro render_avatar(user, size_cls='w-10 h-10', shape_cls='rounded-xl', text_cls='text-sm', bg_cls='bg-[#FF4F00]', text_color='text-[#FFFFFF]', extra_cls='') %}
+    {% if user and user.has_custom_avatar() %}
+    <img src="{{ user.get_avatar_url() }}"
+         referrerpolicy="no-referrer"
+         alt="{{ user.username }}"
+         class="{{ size_cls }} {{ shape_cls }} object-cover border-2 border-[#1C1C1C] bg-[#FFFFFF] shrink-0 {{ extra_cls }}">
+    {% else %}
+    <div class="{{ size_cls }} {{ shape_cls }} {{ bg_cls }} border-2 border-[#1C1C1C] flex items-center justify-center {{ text_color }} font-900 {{ text_cls }} shrink-0 {{ extra_cls }}">
+        {{ user.username[0]|upper if user else '?' }}
+    </div>
+    {% endif %}
+{% endmacro %}

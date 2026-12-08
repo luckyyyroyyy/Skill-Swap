@@ -1037,6 +1037,23 @@ class TestAdvancedFeatures:
             assert updated.description == "Personal finance tracker built with Flask"
             assert updated.project_url == "https://expenseorbit.example.com"
 
+    def test_peer_avatars_visible_on_dashboard_and_discover(self, test_client, test_user, test_user2):
+        """Test other users' real profile pictures render across Dashboard, Discover, and Swaps."""
+        with app.app_context():
+            u2 = db.session.get(User, test_user2.id)
+            u2.profile_pic = "https://lh3.googleusercontent.com/peer-pic.jpg"
+            db.session.add(Skill(name="Go", category="Programming", type="want", proficiency_level="Beginner", user_id=test_user.id))
+            db.session.add(Skill(name="Go", category="Programming", type="offer", proficiency_level="Expert", user_id=test_user2.id))
+            db.session.add(SwapRequest(sender_id=test_user.id, receiver_id=test_user2.id, status="accepted"))
+            db.session.commit()
+
+        test_client.post("/login", data={"email": "test@example.com", "password": "testpassword123"})
+
+        for path in ("/dashboard", "/discover", "/discover?view=grid", "/my-swaps"):
+            res = test_client.get(path)
+            assert res.status_code == 200
+            assert b"https://lh3.googleusercontent.com/peer-pic.jpg" in res.data
+
 
 if __name__ == "__main__":
     pytest.main([__file__, "-v"])

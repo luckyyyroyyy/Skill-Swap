@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "_macros.html" import render_avatar %}
 {% block content %}
 
 <div class="max-w-5xl mx-auto space-y-10 animate-fade-up">
@@ -41,9 +42,7 @@
                         {% for node in ring.nodes %}
                         <div class="p-3 rounded-2xl bg-[#FFFFFF] border-2 border-[#1C1C1C] flex flex-wrap items-center justify-between gap-2 shadow-[0_2px_0_#FFC400]">
                             <div class="flex items-center gap-2.5 min-w-0">
-                                <div class="w-8 h-8 rounded-xl bg-[#FF4F00] border-2 border-[#1C1C1C] flex items-center justify-center text-[#FFFFFF] font-900 text-xs shrink-0">
-                                    {{ node.user.username[0]|upper }}
-                                </div>
+                                {{ render_avatar(node.user, 'w-8 h-8', 'rounded-xl', 'text-xs') }}
                                 <div class="min-w-0">
                                     <div class="text-xs font-800 text-[#1C1C1C] truncate">{{ node.user.username }}</div>
                                     <div class="text-[11px] font-600 text-[#1C1C1C]">

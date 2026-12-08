@@ -153,7 +153,7 @@ Skills-Swap/
 │   ├── portfolio_pics/       # Uploaded portfolio thumbnails
 │   ├── manifest.json         # PWA manifest
 │   └── sw.js                 # Service worker
-├── templates/                # 22 Jinja2 HTML templates (100% mobile responsive)
+├── templates/                # 23 Jinja2 HTML templates (100% mobile responsive)
 ├── app.py                    # App factory, ProxyFix, Redis pub/sub, /health, security headers
 ├── config.py                 # Development, Production & Testing configs
 ├── events.py                 # Socket.IO handlers (chat, code, whiteboard, cursor, syllabus)

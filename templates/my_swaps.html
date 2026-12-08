@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "_macros.html" import render_avatar %}
 {% block content %}
 
 <div class="max-w-4xl mx-auto animate-fade-up space-y-10">
@@ -22,7 +23,7 @@
             {% for req in received_requests %}
                 <div class="glass-card radial-glow p-6 rounded-2xl space-y-4">
                     <div class="flex items-center gap-3">
-                        <div class="avatar font-800">{{ req.sender.username[0]|upper }}</div>
+                        {{ render_avatar(req.sender, 'w-10 h-10', 'rounded-full', 'text-sm') }}
                         <div class="flex-1">
                             <div class="font-800 text-[#1C1C1C]">{{ req.sender.username }}</div>
                             <div class="text-xs text-[#1C1C1C] opacity-75 mt-0.5 font-600">Wants to swap with you</div>
@@ -104,7 +105,7 @@
             {% for req in sent_requests %}
                 <div class="glass-card radial-glow p-6 rounded-2xl space-y-4">
                     <div class="flex items-center gap-3">
-                        <div class="avatar font-800" style="background: #FFC400; color: #1C1C1C;">{{ req.receiver.username[0]|upper }}</div>
+                        {{ render_avatar(req.receiver, 'w-10 h-10', 'rounded-full', 'text-sm', 'bg-[#FFC400]', 'text-[#1C1C1C]') }}
                         <div class="flex-1">
                             <div class="font-800 text-[#1C1C1C]">{{ req.receiver.username }}</div>
                             <div class="text-xs text-[#FF4F00] mt-0.5 capitalize font-800">{{ req.status }}</div>

@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "_macros.html" import render_avatar %}
 {% block content %}
 
 <div class="max-w-4xl mx-auto space-y-8 animate-fade-up">
@@ -425,7 +426,7 @@
             {% for review, reviewer in reviews_data %}
                 <div class="glass-panel p-5 rounded-2xl flex flex-col sm:flex-row gap-4 hover:border-[#FF4F00] transition-colors">
                     <div class="flex items-center gap-3 sm:block sm:text-center sm:min-w-[80px]">
-                        <div class="avatar w-12 h-12 text-lg mx-auto text-[#FFFFFF] font-800">{{ reviewer.username[0]|upper }}</div>
+                        {{ render_avatar(reviewer, 'w-12 h-12', 'rounded-full', 'text-lg', extra_cls='mx-auto') }}
                         <div class="sm:mt-2 text-[10px] uppercase font-800 tracking-wider text-[#1C1C1C] truncate">{{ reviewer.username }}</div>
                     </div>
                     <div class="flex-1 space-y-2">

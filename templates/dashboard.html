@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "_macros.html" import render_avatar %}
 {% block content %}
 
 <div class="space-y-10 animate-fade-up">
@@ -364,9 +365,7 @@
                     <!-- Card Top: Avatar & Compatibility Circle Gauge -->
                     <div class="flex items-start justify-between mb-4">
                         <a href="{{ url_for('user.profile', username=user.username) }}" class="flex items-center gap-2.5 group">
-                            <div class="w-10 h-10 rounded-xl bg-[#FF4F00] border-2 border-[#1C1C1C] flex items-center justify-center text-[#FFFFFF] font-900 text-sm shadow-[0_2px_0_#1C1C1C] group-hover:bg-[#FFC400] group-hover:text-[#1C1C1C] transition-colors">
-                                {{ user.username[0]|upper }}
-                            </div>
+                            {{ render_avatar(user, 'w-10 h-10', 'rounded-xl', 'text-sm', extra_cls='shadow-[0_2px_0_#1C1C1C] group-hover:scale-105 transition-transform') }}
                             <div>
                                 <div class="font-800 text-sm text-[#1C1C1C] group-hover:text-[#FF4F00] transition-colors">{{ user.username }}</div>
                                 <div class="text-[10px] text-[#1C1C1C] opacity-75 font-600">{{ user.get_level() }}</div>
@@ -463,9 +462,7 @@
             {% set peer = swap.sender if swap.sender_id != current_user.id else swap.receiver %}
             <div class="p-4 sm:p-5 rounded-2xl bg-[#FFFFFF] border-2 border-[#1C1C1C] shadow-[0_3px_0_#FFC400] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 transition-all">
                 <div class="flex items-center gap-3.5">
-                    <div class="w-11 h-11 rounded-2xl bg-[#FF4F00] border-2 border-[#1C1C1C] flex items-center justify-center text-[#FFFFFF] font-900 text-sm">
-                        {{ peer.username[0]|upper }}
-                    </div>
+                    {{ render_avatar(peer, 'w-11 h-11', 'rounded-2xl', 'text-sm') }}
                     <div>
                         <div class="flex items-center gap-2">
                             <span class="font-800 text-sm text-[#1C1C1C]">{{ peer.username }}</span>
@@ -498,9 +495,7 @@
             {% for req in received_requests %}
             <div class="p-4 sm:p-5 rounded-2xl bg-[#FFFFFF] border-2 border-[#1C1C1C] shadow-[0_3px_0_#1C1C1C] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                 <div class="flex items-center gap-3.5">
-                    <div class="w-10 h-10 rounded-2xl bg-[#FF4F00] border-2 border-[#1C1C1C] flex items-center justify-center text-[#FFFFFF] font-900 text-sm">
-                        {{ req.sender.username[0]|upper }}
-                    </div>
+                    {{ render_avatar(req.sender, 'w-10 h-10', 'rounded-2xl', 'text-sm') }}
                     <div>
                         <div class="flex items-center gap-2">
                             <span class="font-800 text-sm text-[#1C1C1C]">{{ req.sender.username }}</span>
@@ -541,9 +536,7 @@
             {% for req in sent_requests %}
             <div class="p-4 sm:p-5 rounded-2xl bg-[#FFFFFF] border-2 border-[#1C1C1C] shadow-[0_3px_0_#1C1C1C] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sm:gap-4">
                 <div class="flex items-center gap-3.5">
-                    <div class="w-10 h-10 rounded-2xl bg-[#FFC400] border-2 border-[#1C1C1C] flex items-center justify-center text-[#1C1C1C] font-900 text-sm">
-                        {{ req.receiver.username[0]|upper }}
-                    </div>
+                    {{ render_avatar(req.receiver, 'w-10 h-10', 'rounded-2xl', 'text-sm', 'bg-[#FFC400]', 'text-[#1C1C1C]') }}
                     <div>
                         <div class="font-800 text-sm text-[#1C1C1C]">{{ req.receiver.username }}</div>
                         <div class="text-xs text-[#1C1C1C] opacity-75 mt-0.5 font-500">Sent on {{ req.created_at.strftime('%b %d, %H:%M') }}</div>
