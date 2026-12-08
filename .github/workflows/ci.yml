@@ -18,8 +18,8 @@ jobs:
       - name: Set up Python 3.11
         uses: actions/setup-python@v5
         with:
-          python-version: '3.11'
-          cache: 'pip'
+          python-version: "3.11"
+          cache: "pip"
 
       - name: Install dependencies
         run: |
@@ -33,7 +33,7 @@ jobs:
 
       - name: Audit Jinja2 templates & 4-color palette
         run: |
-          python -c "
+          python - <<'EOF'
           import glob, re, jinja2
           env = jinja2.Environment(loader=jinja2.FileSystemLoader('templates'))
           templates = sorted(glob.glob('templates/*.html'))
@@ -53,13 +53,13 @@ jobs:
           assert not bad_hexes, f'Disallowed hex colors: {bad_hexes}'
           assert not bad_tw, f'Old Tailwind classes: {bad_tw}'
           print(f'Templates & 4-Color Audit OK ({len(templates)} templates)')
-          "
+          EOF
 
       - name: Test clean Alembic database migration chain
         env:
-          FLASK_ENV: testing
-          DATABASE_URL: sqlite:///ci_migration_check.db
-          SECRET_KEY: ci-migration-secret-key
+          FLASK_ENV: "testing"
+          DATABASE_URL: "sqlite:///ci_migration_check.db"
+          SECRET_KEY: "ci-migration-secret-key"
         run: |
           rm -f ci_migration_check.db
           python -m flask db upgrade
@@ -67,8 +67,8 @@ jobs:
 
       - name: Run full pytest suite
         env:
-          FLASK_ENV: testing
-          DATABASE_URL: sqlite:///:memory:
-          SECRET_KEY: ci-test-secret-key
+          FLASK_ENV: "testing"
+          DATABASE_URL: "sqlite:///:memory:"
+          SECRET_KEY: "ci-test-secret-key"
         run: |
           python -m pytest test_app.py -v
