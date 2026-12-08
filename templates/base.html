@@ -89,28 +89,23 @@
 
             <!-- Center links (Desktop: md+) -->
             <div class="hidden md:flex items-center gap-1">
+                {% set active_cls = 'bg-[#FFC400] text-[#1C1C1C] border-2 border-[#1C1C1C] shadow-[0_2px_0_#1C1C1C]' %}
                 {% if not current_user.is_authenticated %}
-                <a href="/" class="nav-link"
-                    style="padding: 0.35rem 0.55rem;">Explore</a>
+                <a href="/" class="nav-link {% if request.endpoint == 'main.landing' %}{{ active_cls }}{% endif %}"
+                    style="padding: 0.35rem 0.65rem;">Explore</a>
                 {% else %}
-                <a href="{{ url_for('user.dashboard') }}"
-                    class="nav-link"
-                    style="padding: 0.35rem 0.55rem;">Dashboard</a>
-                <a href="{{ url_for('user.discover') }}"
-                    class="nav-link bg-[#FFC400] text-[#1C1C1C] border-2 border-[#1C1C1C] hover:bg-[#FF4F00] hover:text-[#FFFFFF]"
-                    style="padding: 0.35rem 0.65rem;">Discover ✨</a>
-                <a href="{{ url_for('swap.my_swaps') }}"
-                    class="nav-link"
-                    style="padding: 0.35rem 0.55rem;">Swaps</a>
-                <a href="{{ url_for('adv.rings') }}"
-                    class="nav-link"
-                    style="padding: 0.35rem 0.55rem;">Rings</a>
-                <a href="{{ url_for('adv.bounties') }}"
-                    class="nav-link"
-                    style="padding: 0.35rem 0.55rem;">Bounties</a>
-                <a href="{{ url_for('adv.workshops') }}"
-                    class="nav-link"
-                    style="padding: 0.35rem 0.55rem;">Workshops</a>
+                {% for href, label, endpoints in [
+                    (url_for('user.dashboard'), 'Dashboard', ['user.dashboard', 'adv.verify_skill']),
+                    (url_for('user.discover'), 'Discover ✨', ['user.discover']),
+                    (url_for('swap.my_swaps'), 'Swaps', ['swap.my_swaps', 'swap.workspace', 'chat.chat_view']),
+                    (url_for('adv.rings'), 'Rings', ['adv.rings']),
+                    (url_for('adv.bounties'), 'Bounties', ['adv.bounties']),
+                    (url_for('adv.workshops'), 'Workshops', ['adv.workshops', 'adv.workshop_room']),
+                ] %}
+                <a href="{{ href }}"
+                    class="nav-link {% if request.endpoint in endpoints %}{{ active_cls }}{% endif %}"
+                    style="padding: 0.35rem 0.65rem;">{{ label }}</a>
+                {% endfor %}
                 {% endif %}
             </div>
 
@@ -118,7 +113,7 @@
             <div class="flex items-center gap-1.5 sm:gap-2">
                 {% if current_user.is_authenticated %}
                 <a href="{{ url_for('chat.notifications') }}"
-                    class="relative w-8 h-8 rounded-lg flex items-center justify-center bg-[#FFFFFF] hover:bg-[#FFC400] transition-all group border-2 border-[#1C1C1C]"
+                    class="relative w-8 h-8 rounded-lg flex items-center justify-center {% if request.endpoint == 'chat.notifications' %}bg-[#FFC400]{% else %}bg-[#FFFFFF]{% endif %} hover:bg-[#FFC400] transition-all group border-2 border-[#1C1C1C]"
                     title="Notifications">
                     <span class="text-base sm:text-lg group-hover:scale-110 transition-transform">🔔</span>
                     {% if unread_count > 0 %}
@@ -129,7 +124,7 @@
                 <div class="h-6 w-0.5 bg-[#1C1C1C] mx-0.5 hidden sm:block"></div>
 
                 <a href="{{ url_for('user.profile', username=current_user.username) }}"
-                    class="flex items-center gap-1.5 sm:gap-2 group bg-[#FFFFFF] hover:bg-[#FFC400] p-1 rounded-full pl-2.5 pr-1 py-1 transition-all border-2 border-[#1C1C1C]">
+                    class="flex items-center gap-1.5 sm:gap-2 group {% if request.endpoint in ['user.profile', 'user.edit_profile', 'adv.certificate'] %}bg-[#FFC400]{% else %}bg-[#FFFFFF]{% endif %} hover:bg-[#FFC400] p-1 rounded-full pl-2.5 pr-1 py-1 transition-all border-2 border-[#1C1C1C]">
                     <span class="text-[0.7rem] sm:text-[0.75rem] font-800 text-[#1C1C1C] flex items-center gap-0.5">
                         <span>🪙</span><span>{{ current_user.credits if current_user.credits is not none else 3 }}</span>
                     </span>
