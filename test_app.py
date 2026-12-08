@@ -961,6 +961,33 @@ class TestAdvancedFeatures:
             r0 = compute_review_rubric(test_user2.id)
             assert r0["count"] == 0
 
+    def test_profile_github_url_normalization_and_stats_render(self, test_client, test_user):
+        """Test GitHub full URL normalization and top_languages string rendering on profile."""
+        import json
+
+        with app.app_context():
+            u = db.session.get(User, test_user.id)
+            u.github_username = "https://github.com/luckyyyroyyy/"
+            u.github_stats_json = json.dumps({
+                "username": "luckyyyroyyy",
+                "public_repos": 12,
+                "followers": 25,
+                "total_stars": 19,
+                "top_languages": ["Python", "JavaScript"],
+                "top_repos": [
+                    {"name": "ExpenseOrbit", "url": "https://github.com/luckyyyroyyy/ExpenseOrbit", "stars": 10, "language": "Python"}
+                ],
+            })
+            db.session.commit()
+
+        test_client.post("/login", data={"email": "test@example.com", "password": "testpassword123"})
+        res = test_client.get("/profile/testuser")
+        assert res.status_code == 200
+        assert b"github.com/luckyyyroyyy" in res.data
+        assert b"github.com/https://" not in res.data
+        assert b"ExpenseOrbit" in res.data
+        assert b"Python" in res.data
+
 
 if __name__ == "__main__":
     pytest.main([__file__, "-v"])

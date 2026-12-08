@@ -34,15 +34,15 @@
                         <div>
                             <h1 class="text-2xl sm:text-3xl font-900 text-[#1C1C1C]">
                                 {{ user.username }}
-                                {% if user.github_username %}
+                                {% if gh_handle %}
                                     <span class="inline-block align-middle ml-2 text-xl" title="Verified Developer">✅</span>
                                 {% endif %}
                             </h1>
                             <div class="flex flex-wrap items-center gap-2 mt-2">
                                 <span class="badge badge-indigo">{{ user.get_level() }}</span>
                                 <span class="badge badge-amber">🕒 {{ user.timezone }}</span>
-                                {% if user.github_username %}
-                                    <a href="https://github.com/{{ user.github_username }}" target="_blank" class="px-2.5 py-0.5 rounded-full text-[10px] font-800 bg-[#FFFFFF] hover:bg-[#FFC400] border-2 border-[#1C1C1C] transition-all tracking-wider text-[#1C1C1C]">GITHUB ↗</a>
+                                {% if gh_handle %}
+                                    <a href="https://github.com/{{ gh_handle }}" target="_blank" class="px-2.5 py-0.5 rounded-full text-[10px] font-800 bg-[#FFFFFF] hover:bg-[#FFC400] border-2 border-[#1C1C1C] transition-all tracking-wider text-[#1C1C1C]">GITHUB ↗</a>
                                 {% endif %}
                                 {% if user.linkedin_url %}
                                     <a href="{{ user.linkedin_url }}" target="_blank" class="px-2.5 py-0.5 rounded-full text-[10px] font-800 bg-[#FFC400] text-[#1C1C1C] border-2 border-[#1C1C1C] hover:bg-[#FF4F00] hover:text-[#FFFFFF] transition-all tracking-wider">LINKEDIN ↗</a>
@@ -95,7 +95,7 @@
     </div>
 
     <!-- ====== VERIFIED PORTFOLIO ====== -->
-    {% if user.github_username or user.portfolio_projects %}
+    {% if gh_handle or user.portfolio_projects %}
     <div class="space-y-6">
         <div class="flex items-center gap-4 mb-4">
             <h2 class="text-2xl font-900 text-[#1C1C1C]">Verified <span class="text-[#FF4F00]">Portfolio</span></h2>
@@ -104,16 +104,16 @@
 
         <div class="grid lg:grid-cols-3 gap-6">
             <!-- Github Stats Card -->
-            {% if user.github_username %}
+            {% if gh_handle %}
             <div class="lg:col-span-1 glass-card p-6 rounded-3xl h-full flex flex-col justify-between gap-4">
                 <div class="flex items-center justify-between gap-2">
-                    <h3 class="text-xs font-800 text-[#1C1C1C] uppercase tracking-wider flex items-center gap-2">
+                    <h3 class="text-xs font-800 text-[#1C1C1C] uppercase tracking-wider flex items-center gap-2 shrink-0">
                         <span class="w-2 h-2 rounded-full bg-[#FF4F00]"></span> GitHub Analyzer
                     </h3>
                     {% if current_user.id == user.id %}
-                    <form method="POST" action="{{ url_for('user.sync_github') }}">
+                    <form method="POST" action="{{ url_for('user.sync_github') }}" class="shrink-0">
                         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                        <button type="submit" class="px-2.5 py-1 rounded-lg bg-[#FFC400] hover:bg-[#FF4F00] hover:text-[#FFFFFF] text-[#1C1C1C] border-2 border-[#1C1C1C] text-[10px] font-900 transition-colors">↻ Sync Repo Stats</button>
+                        <button type="submit" class="px-2.5 py-1 rounded-lg bg-[#FFC400] hover:bg-[#FF4F00] hover:text-[#FFFFFF] text-[#1C1C1C] border-2 border-[#1C1C1C] text-[10px] font-900 whitespace-nowrap transition-colors">↻ Sync Repo Stats</button>
                     </form>
                     {% endif %}
                 </div>
@@ -135,8 +135,8 @@
                 </div>
                 {% if github_stats.top_languages %}
                 <div class="flex flex-wrap gap-1.5">
-                    {% for lang, count in github_stats.top_languages %}
-                    <span class="px-2 py-0.5 rounded-md bg-[#1C1C1C] text-[#FFFFFF] text-[10px] font-800">{{ lang }} ({{ count }})</span>
+                    {% for item in github_stats.top_languages %}
+                    <span class="px-2 py-0.5 rounded-md bg-[#1C1C1C] text-[#FFFFFF] text-[10px] font-800">{{ item[0] if item is iterable and item is not string else item }}</span>
                     {% endfor %}
                 </div>
                 {% endif %}
@@ -156,23 +156,27 @@
                 </div>
                 {% endif %}
                 {% else %}
-                <a href="https://github.com/{{ user.github_username }}" target="_blank" class="block w-full overflow-hidden rounded-xl border-2 border-[#1C1C1C] hover:border-[#FF4F00] transition-all">
-                    <img src="https://github-readme-stats-eight-theta.vercel.app/api?username={{ user.github_username }}&theme=default&hide_border=true&bg_color=FFFFFF&title_color=FF4F00&text_color=1C1C1C&icon_color=FF4F00" alt="{{ user.github_username }}'s GitHub stats" class="w-full">
-                </a>
+                <div class="p-4 rounded-2xl bg-[#FFFFFF] border-2 border-[#1C1C1C] space-y-2 text-center">
+                    <div class="w-10 h-10 mx-auto rounded-xl bg-[#FFC400] border-2 border-[#1C1C1C] flex items-center justify-center text-lg font-900">🐙</div>
+                    <div class="text-xs font-900 text-[#1C1C1C]">@{{ gh_handle }}</div>
+                    <p class="text-[11px] font-600 text-[#1C1C1C] opacity-80">Click <strong>Sync Repo Stats</strong> above to pull live public repos, stars &amp; top languages.</p>
+                </div>
                 {% endif %}
-                <a href="https://github.com/{{ user.github_username }}" target="_blank" class="text-xs font-900 text-[#FF4F00] hover:underline">github.com/{{ user.github_username }} ↗</a>
+                <a href="https://github.com/{{ gh_handle }}" target="_blank" class="text-xs font-900 text-[#FF4F00] hover:underline truncate">github.com/{{ gh_handle }} ↗</a>
             </div>
             {% endif %}
 
             <!-- Projects Grid -->
             {% if user.portfolio_projects %}
-            <div class="lg:col-span-{% if user.github_username %}2{% else %}3{% endif %} grid sm:grid-cols-2 gap-4">
+            <div class="lg:col-span-{% if gh_handle %}2{% else %}3{% endif %} grid sm:grid-cols-2 gap-4">
                 {% for p in user.portfolio_projects %}
                 <a href="{{ p.project_url if p.project_url else '#' }}" target="_blank" class="group block glass-card p-5 rounded-3xl hover:border-[#FF4F00] transition-all overflow-hidden h-full flex flex-col relative {% if not p.project_url %}cursor-default{% endif %}">
                     {% if p.image_url %}
                     <div class="w-full h-40 rounded-2xl bg-cover bg-center mb-4 border-2 border-[#1C1C1C] transition-transform duration-500 group-hover:scale-105" style="background-image: url('{{ url_for('static', filename='portfolio_pics/' ~ p.image_url) }}')"></div>
                     {% else %}
-                    <div class="w-full h-40 rounded-2xl bg-[#FFC400] mb-4 flex items-center justify-center text-3xl border-2 border-[#1C1C1C]">📁</div>
+                    <div class="w-full h-40 rounded-2xl bg-[#FFC400] mb-4 flex items-center justify-center border-2 border-[#1C1C1C]">
+                        <span class="w-14 h-14 rounded-2xl bg-[#FFFFFF] border-2 border-[#1C1C1C] shadow-[0_3px_0_#1C1C1C] flex items-center justify-center text-2xl">🚀</span>
+                    </div>
                     {% endif %}
                     <h4 class="text-base font-800 text-[#1C1C1C]">{{ p.title }}</h4>
                     {% if p.description %}

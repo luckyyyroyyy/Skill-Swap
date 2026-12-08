@@ -517,9 +517,25 @@ def get_assessment_questions(category):
 # =========================
 # LIVE GITHUB REPO ANALYZER
 # =========================
+def clean_github_username(raw):
+    """Extract clean GitHub username from a handle, @mention, or full GitHub URL."""
+    val = (raw or "").strip()
+    if not val:
+        return None
+    for prefix in ("https://", "http://"):
+        if val.lower().startswith(prefix):
+            val = val[len(prefix):]
+    if val.lower().startswith("www."):
+        val = val[4:]
+    if val.lower().startswith("github.com/"):
+        val = val[len("github.com/"):]
+    val = val.strip("/").split("/")[0].split("?")[0].lstrip("@").strip()
+    return val or None
+
+
 def fetch_github_stats(github_username):
     """Fetch public GitHub profile and top repositories via REST API with 10-min cache."""
-    username = (github_username or "").strip().lstrip("@")
+    username = clean_github_username(github_username)
     if not username:
         return None
 

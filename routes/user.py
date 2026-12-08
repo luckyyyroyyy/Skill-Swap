@@ -23,6 +23,7 @@ from utils import (
     XP_ADD_SKILL,
     convert_availability_to_viewer_tz,
     compute_review_rubric,
+    clean_github_username,
     fetch_github_stats,
     invalidate_match_cache,
 )
@@ -186,12 +187,29 @@ def profile(username):
             })
 
     rubric = compute_review_rubric(user.id)
+    gh_handle = clean_github_username(user.github_username)
+    if gh_handle and gh_handle != user.github_username:
+        user.github_username = gh_handle
+        try:
+            db.session.commit()
+        except Exception:
+            db.session.rollback()
+
     github_stats = None
     if user.github_stats_json:
         try:
             github_stats = json.loads(user.github_stats_json)
         except Exception:
             github_stats = None
+    if gh_handle and not github_stats and not current_app.config.get("TESTING"):
+        fetched = fetch_github_stats(gh_handle)
+        if fetched:
+            github_stats = fetched
+            user.github_stats_json = json.dumps(fetched)
+            try:
+                db.session.commit()
+            except Exception:
+                db.session.rollback()
 
     return render_template(
         "profile.html",
@@ -204,17 +222,20 @@ def profile(username):
         viewer_availability=viewer_availability,
         rubric=rubric,
         github_stats=github_stats,
+        gh_handle=gh_handle,
     )
 
 
 @user_bp.route("/profile/sync_github", methods=["POST"])
 @login_required
 def sync_github():
-    if not current_user.github_username:
+    gh_handle = clean_github_username(current_user.github_username)
+    if not gh_handle:
         flash("Set your GitHub username in Edit Profile first.", "warning")
         return redirect(url_for("user.edit_profile"))
 
-    stats = fetch_github_stats(current_user.github_username)
+    current_user.github_username = gh_handle
+    stats = fetch_github_stats(gh_handle)
     if not stats:
         flash("Could not reach GitHub API right now. Please check your username or try later.", "warning")
         return redirect(url_for("user.profile", username=current_user.username))
@@ -281,7 +302,7 @@ def edit_profile():
         try:
             current_user.bio = form.bio.data
             current_user.timezone = form.timezone.data
-            current_user.github_username = form.github_username.data or None
+            current_user.github_username = clean_github_username(form.github_username.data)
             current_user.linkedin_url = form.linkedin_url.data or None
             current_user.portfolio_url = form.portfolio_url.data or None
 
