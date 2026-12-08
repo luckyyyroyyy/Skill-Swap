@@ -1,246 +1,309 @@
 {% extends "base.html" %}
 {% block content %}
 
-<div class="max-w-xl mx-auto animate-fade-up">
-    <div class="glass-card p-5 sm:p-10 rounded-3xl card-shine">
+<div class="max-w-6xl mx-auto space-y-8 animate-fade-up">
 
-        <!-- Header -->
-        <div class="space-y-1 mb-8">
-            <div class="section-label">Account</div>
-            <h1 class="text-2xl sm:text-3xl font-900 text-[#1C1C1C] mt-2">Edit Profile</h1>
-            <p class="text-[#1C1C1C] opacity-75 text-sm font-500">Update your bio and profile picture</p>
+    <!-- =========================================================================
+         1. DARK STUDIO HERO HEADER
+         ========================================================================= -->
+    <section class="bg-[#1C1C1C] text-[#FFFFFF] border-2 border-[#1C1C1C] rounded-3xl shadow-[0_6px_0_#FF4F00] p-6 sm:p-8">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-5">
+            <div class="flex items-center gap-4 min-w-0">
+                <div class="relative shrink-0">
+                    {% if current_user.has_custom_avatar() %}
+                    <img src="{{ current_user.get_avatar_url() }}"
+                         referrerpolicy="no-referrer"
+                         alt="{{ current_user.username }}"
+                         class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl object-cover border-2 border-[#FFFFFF] bg-[#FFFFFF]">
+                    {% else %}
+                    <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-[#FF4F00] border-2 border-[#FFFFFF] flex items-center justify-center text-2xl sm:text-3xl font-900 text-[#FFFFFF]">
+                        {{ current_user.username[0]|upper }}
+                    </div>
+                    {% endif %}
+                </div>
+                <div class="min-w-0 space-y-1">
+                    <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#FFC400] text-[#1C1C1C] text-[10px] font-900 uppercase tracking-widest">
+                        Account Studio
+                    </div>
+                    <h1 class="text-2xl sm:text-3xl font-900 text-[#FFFFFF] truncate">
+                        {{ current_user.username }} <span class="text-[#FF4F00]">Settings</span>
+                    </h1>
+                    <p class="text-xs sm:text-sm text-[#FFFFFF] opacity-85 font-500">
+                        Manage your bio, avatar, developer links, recurring schedule &amp; showcase projects.
+                    </p>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+                <a href="{{ url_for('user.profile', username=current_user.username) }}"
+                   class="px-4 py-2.5 rounded-xl bg-[#FFC400] hover:bg-[#FF4F00] text-[#1C1C1C] hover:text-[#FFFFFF] border-2 border-[#FFFFFF] text-xs font-900 transition-colors">
+                    👤 View Public Profile
+                </a>
+                <a href="{{ url_for('user.dashboard') }}"
+                   class="px-4 py-2.5 rounded-xl bg-[#FFFFFF] hover:bg-[#FFC400] text-[#1C1C1C] border-2 border-[#FFFFFF] text-xs font-900 transition-colors">
+                    ← Dashboard
+                </a>
+            </div>
         </div>
+    </section>
 
-        <form method="POST" enctype="multipart/form-data" class="space-y-5">
-            {{ form.csrf_token }}
+    <!-- =========================================================================
+         2. 2-COLUMN PRO SETTINGS WORKSPACE
+         ========================================================================= -->
+    <div class="grid lg:grid-cols-12 gap-6 items-start">
 
-            <!-- Bio -->
-            <div class="space-y-1.5">
-                <label class="text-xs font-800 text-[#1C1C1C] uppercase tracking-wider">Bio</label>
-                <textarea name="bio" rows="5"
-                          class="form-input resize-none"
-                          placeholder="Tell others about your expertise and learning goals…">{{ current_user.bio or '' }}</textarea>
+        <!-- LEFT COLUMN: PROFILE IDENTITY, AVATAR STUDIO & SOCIAL LINKS (7 cols) -->
+        <div class="lg:col-span-7 bg-[#FFFFFF] border-2 border-[#1C1C1C] rounded-3xl shadow-[0_5px_0_#1C1C1C] overflow-hidden">
+            <div class="px-6 py-4 bg-[#FFC400] border-b-2 border-[#1C1C1C] flex items-center justify-between gap-2">
+                <h2 class="text-base sm:text-lg font-900 text-[#1C1C1C] flex items-center gap-2">
+                    <span>🪪</span> Profile &amp; Developer Identity
+                </h2>
+                <span class="px-2.5 py-0.5 rounded-full bg-[#FFFFFF] border border-[#1C1C1C] text-[10px] font-900 uppercase">Core Info</span>
             </div>
 
-            <!-- Timezone -->
-            <div class="space-y-1.5">
-                <label class="text-xs font-800 text-[#1C1C1C] uppercase tracking-wider">Timezone</label>
-                {{ form.timezone(class="form-input") }}
-            </div>
+            <form method="POST" enctype="multipart/form-data" class="p-5 sm:p-7 space-y-6">
+                {{ form.csrf_token }}
 
-            <!-- Profile Picture -->
-            <div class="space-y-2">
-                <label class="text-xs font-800 text-[#1C1C1C] uppercase tracking-wider">Profile Picture</label>
-                <label id="upload-label" class="flex flex-col items-center justify-center gap-3 w-full p-8 text-center cursor-pointer
-                              border-2 border-dashed border-[#1C1C1C] rounded-2xl
-                              hover:border-[#FF4F00] hover:bg-[#FFC400] transition-all group bg-[#FFFFFF] shadow-[0_3px_0_#1C1C1C]">
-                    <span class="text-3xl group-hover:scale-110 transition-transform">📸</span>
-                    <div class="space-y-0.5">
-                        <div id="upload-text" class="text-sm font-700 text-[#1C1C1C]">Click to upload image</div>
-                        <div class="text-xs text-[#1C1C1C] opacity-75">JPEG or PNG, max 2MB</div>
-                    </div>
-                    <input type="file" id="image-input" class="hidden" accept=".jpg,.jpeg,.png">
-                </label>
-
-                <!-- Cropper Preview (hidden by default) -->
-                <div id="cropper-container" class="hidden space-y-4">
-                    <div class="glass-panel rounded-2xl p-4 overflow-hidden bg-[#FFFFFF]" style="max-height: 350px;">
-                        <img id="cropper-image" src="" alt="Preview" style="max-width: 100%; display: block;">
-                    </div>
-                    <div class="flex gap-2">
-                        <button type="button" id="crop-btn"
-                                class="btn-premium flex-1 py-2.5 text-sm text-center">
-                            ✂️ Crop & Use
-                        </button>
-                        <button type="button" id="cancel-crop-btn"
-                                class="btn-outline flex-1 py-2.5 text-sm text-center">
-                            Cancel
-                        </button>
-                    </div>
-                </div>
-                <!-- Hidden input for cropped data -->
-                <input type="file" name="profile_pic" id="cropped-file" class="hidden">
-            </div>
-
-            <!-- Social Links -->
-            <div class="space-y-3 pt-4 border-t-2 border-[#1C1C1C]">
-                <h3 class="text-sm font-900 text-[#1C1C1C]">Social & Links</h3>
+                <!-- Bio -->
                 <div class="space-y-1.5">
-                    <label class="text-xs font-800 text-[#1C1C1C] uppercase tracking-wider">GitHub Username</label>
-                    <div class="flex min-w-0">
-                        <span class="inline-flex items-center px-3 rounded-l-xl border-2 border-r-0 border-[#1C1C1C] bg-[#FFC400] text-[#1C1C1C] font-700 text-xs sm:text-sm shrink-0">github.com/</span>
-                        {{ form.github_username(class="form-input rounded-l-none min-w-0 flex-1", placeholder="username") }}
+                    <label class="text-xs font-800 text-[#1C1C1C] uppercase tracking-wider">Bio &amp; Teaching Pitch</label>
+                    <textarea name="bio" rows="4"
+                              class="form-input resize-none text-sm"
+                              placeholder="Tell peers what you love building, your teaching style, and learning goals…">{{ current_user.bio or '' }}</textarea>
+                </div>
+
+                <!-- Timezone + GitHub side-by-side -->
+                <div class="grid sm:grid-cols-2 gap-4">
+                    <div class="space-y-1.5">
+                        <label class="text-xs font-800 text-[#1C1C1C] uppercase tracking-wider">Timezone</label>
+                        {{ form.timezone(class="form-input text-sm") }}
                     </div>
-                </div>
-                <div class="space-y-1.5">
-                    <label class="text-xs font-800 text-[#1C1C1C] uppercase tracking-wider">LinkedIn URL</label>
-                    {{ form.linkedin_url(class="form-input", placeholder="https://linkedin.com/in/...") }}
-                </div>
-                <div class="space-y-1.5">
-                    <label class="text-xs font-800 text-[#1C1C1C] uppercase tracking-wider">Portfolio URL</label>
-                    {{ form.portfolio_url(class="form-input", placeholder="https://yourwebsite.com") }}
-                </div>
-            </div>
 
-            <button type="submit" class="btn-premium w-full py-3.5">
-                Save Changes ✓
-            </button>
-        </form>
-
-        <!-- My Availability Section -->
-        <div class="mt-8 pt-6 border-t-2 border-[#1C1C1C] space-y-4">
-            <div>
-                <h3 class="text-xl font-900 text-[#1C1C1C]">My Availability</h3>
-                <p class="text-xs text-[#1C1C1C] opacity-75 mt-1 font-500">Set your weekly recurring free time. We'll automatically handle timezone conversions for others!</p>
-            </div>
-
-            <div class="space-y-3">
-                {% for slot in current_user.availability %}
-                    <div class="flex flex-wrap items-center justify-between gap-2 bg-[#FFC400] p-3 rounded-xl border-2 border-[#1C1C1C] shadow-[0_2px_0_#1C1C1C]">
-                        <div class="text-sm font-700">
-                            {% set days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"] %}
-                            <span class="text-[#1C1C1C] font-900">{{ days[slot.day_of_week] }}</span>
-                            <span class="text-[#1C1C1C] ml-2 font-600">{{ slot.start_time.strftime('%H:%M') }} - {{ slot.end_time.strftime('%H:%M') }}</span>
+                    <div class="space-y-1.5">
+                        <label class="text-xs font-800 text-[#1C1C1C] uppercase tracking-wider">GitHub Handle</label>
+                        <div class="flex min-w-0">
+                            <span class="inline-flex items-center px-3 rounded-l-xl border-2 border-r-0 border-[#1C1C1C] bg-[#FFC400] text-[#1C1C1C] font-800 text-xs shrink-0">github.com/</span>
+                            {{ form.github_username(class="form-input rounded-l-none min-w-0 flex-1 text-sm", placeholder="username") }}
                         </div>
-                        <form method="POST" action="{{ url_for('user.remove_availability', slot_id=slot.id) }}" class="inline">
-                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                            <button type="submit" class="text-[#FFFFFF] bg-[#1C1C1C] hover:bg-[#FF4F00] text-xs px-2.5 py-1 rounded-lg border border-[#1C1C1C] transition-all font-700">Remove</button>
-                        </form>
-                    </div>
-                {% else %}
-                    <div class="text-sm text-[#1C1C1C] opacity-75 italic">No availability slots added yet.</div>
-                {% endfor %}
-            </div>
-
-            <form method="POST" action="{{ url_for('user.add_availability') }}" class="mt-4 p-4 bg-[#FFFFFF] rounded-2xl border-2 border-[#1C1C1C] space-y-4">
-                {{ availability_form.csrf_token }}
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                    <div class="space-y-1">
-                        <label class="text-xs font-800 text-[#1C1C1C] uppercase tracking-wider">Day</label>
-                        {{ availability_form.day_of_week(class="form-input py-2") }}
-                    </div>
-                    <div class="space-y-1">
-                        <label class="text-xs font-800 text-[#1C1C1C] uppercase tracking-wider">From</label>
-                        {{ availability_form.start_time(class="form-input py-2", type="time") }}
-                    </div>
-                    <div class="space-y-1">
-                        <label class="text-xs font-800 text-[#1C1C1C] uppercase tracking-wider">To</label>
-                        {{ availability_form.end_time(class="form-input py-2", type="time") }}
                     </div>
                 </div>
-                <button type="submit" class="btn-warm w-full py-2 text-sm">Add Slot +</button>
-            </form>
-        </div>
 
-        <!-- Portfolio Projects Section -->
-        <div class="mt-8 pt-6 border-t-2 border-[#1C1C1C] space-y-4">
-            <div>
-                <h3 class="text-xl font-900 text-[#1C1C1C]">Portfolio Projects</h3>
-                <p class="text-xs text-[#1C1C1C] opacity-75 mt-1 font-500">Showcase your best work to build trust with potential swap partners.</p>
-            </div>
+                <!-- LinkedIn & Website URLs side-by-side -->
+                <div class="grid sm:grid-cols-2 gap-4">
+                    <div class="space-y-1.5">
+                        <label class="text-xs font-800 text-[#1C1C1C] uppercase tracking-wider">LinkedIn URL</label>
+                        {{ form.linkedin_url(class="form-input text-sm", placeholder="https://linkedin.com/in/...") }}
+                    </div>
+                    <div class="space-y-1.5">
+                        <label class="text-xs font-800 text-[#1C1C1C] uppercase tracking-wider">Personal Portfolio URL</label>
+                        {{ form.portfolio_url(class="form-input text-sm", placeholder="https://yourwebsite.com") }}
+                    </div>
+                </div>
 
-            <div class="space-y-3">
-                {% for p in current_user.portfolio_projects %}
-                    <div class="bg-[#FFFFFF] p-4 rounded-2xl border-2 border-[#1C1C1C] shadow-[0_3px_0_#1C1C1C] space-y-3">
-                        <div class="flex items-start justify-between gap-3">
-                            <div class="flex items-center gap-3 min-w-0">
-                                {% if p.image_url %}
-                                <div class="w-12 h-12 rounded-xl bg-cover bg-center border-2 border-[#1C1C1C] shrink-0" style="background-image: url('{{ url_for('static', filename='portfolio_pics/' ~ p.image_url) }}')"></div>
-                                {% else %}
-                                <div class="w-12 h-12 rounded-xl bg-[#FFC400] border-2 border-[#1C1C1C] flex items-center justify-center text-base font-900 text-[#1C1C1C] shrink-0">{{ p.title[0]|upper }}</div>
-                                {% endif %}
-                                <div class="min-w-0">
-                                    <div class="text-sm font-900 text-[#1C1C1C] truncate">{{ p.title }}</div>
-                                    {% if p.description %}
-                                    <div class="text-xs text-[#1C1C1C] opacity-75 truncate">{{ p.description }}</div>
-                                    {% endif %}
-                                    {% if p.project_url %}
-                                    <div class="text-[11px] font-700 text-[#FF4F00] truncate">{{ p.project_url }}</div>
-                                    {% endif %}
-                                </div>
-                            </div>
-
-                            <div class="flex items-center gap-1.5 shrink-0">
-                                <button type="button" onclick="toggleProjectEdit({{ p.id }})" class="px-2.5 py-1.5 rounded-lg bg-[#FFC400] hover:bg-[#1C1C1C] hover:text-[#FFFFFF] border-2 border-[#1C1C1C] text-[11px] font-900 text-[#1C1C1C] transition-colors">
-                                    ✏️ Edit
-                                </button>
-                                <form method="POST" action="{{ url_for('user.remove_portfolio_project', project_id=p.id) }}" onsubmit="return confirm('Delete {{ p.title }}?');">
-                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                                    <button type="submit" class="w-8 h-8 rounded-lg bg-[#FF4F00] border-2 border-[#1C1C1C] text-[#FFFFFF] flex items-center justify-center text-xs hover:bg-[#1C1C1C] font-900 transition-colors" title="Delete project">✕</button>
-                                </form>
-                            </div>
+                <!-- Profile Picture & Cropper Studio -->
+                <div class="pt-4 border-t-2 border-[#1C1C1C] space-y-3">
+                    <label class="text-xs font-800 text-[#1C1C1C] uppercase tracking-wider block">Avatar &amp; Cropper Studio</label>
+                    <label id="upload-label" class="flex flex-col sm:flex-row items-center justify-center gap-4 w-full p-5 text-center sm:text-left cursor-pointer
+                                  border-2 border-dashed border-[#1C1C1C] rounded-2xl
+                                  hover:border-[#FF4F00] hover:bg-[#FFC400] transition-all group bg-[#FFFFFF] shadow-[0_3px_0_#1C1C1C]">
+                        <div class="w-12 h-12 rounded-2xl bg-[#FF4F00] text-[#FFFFFF] border-2 border-[#1C1C1C] flex items-center justify-center text-2xl shrink-0 group-hover:scale-105 transition-transform">📸</div>
+                        <div class="space-y-0.5 min-w-0">
+                            <div id="upload-text" class="text-sm font-800 text-[#1C1C1C]">Click to upload &amp; crop a new avatar</div>
+                            <div class="text-xs text-[#1C1C1C] opacity-75 font-500">JPEG or PNG, max 2MB • Automatically synced on profile</div>
                         </div>
+                        <input type="file" id="image-input" class="hidden" accept=".jpg,.jpeg,.png">
+                    </label>
 
-                        <!-- Inline Edit Form -->
-                        <form id="edit-proj-{{ p.id }}" method="POST" action="{{ url_for('user.edit_portfolio_project', project_id=p.id) }}" enctype="multipart/form-data" class="hidden pt-3 border-t-2 border-[#1C1C1C] space-y-3">
-                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                            <div class="space-y-1">
-                                <label class="text-[11px] font-800 uppercase tracking-wider text-[#1C1C1C]">Project Title</label>
-                                <input type="text" name="title" required maxlength="100" value="{{ p.title }}" class="form-input py-2 text-sm">
-                            </div>
-                            <div class="space-y-1">
-                                <label class="text-[11px] font-800 uppercase tracking-wider text-[#1C1C1C]">Description</label>
-                                <textarea name="description" rows="2" class="form-input py-2 text-sm resize-none">{{ p.description or '' }}</textarea>
-                            </div>
-                            <div class="grid sm:grid-cols-2 gap-3">
-                                <div class="space-y-1">
-                                    <label class="text-[11px] font-800 uppercase tracking-wider text-[#1C1C1C]">Link (Optional)</label>
-                                    <input type="text" name="project_url" value="{{ p.project_url or '' }}" placeholder="https://..." class="form-input py-2 text-xs">
-                                </div>
-                                <div class="space-y-1">
-                                    <label class="text-[11px] font-800 uppercase tracking-wider text-[#1C1C1C]">Replace Cover Image (Optional)</label>
-                                    <input type="file" name="image" accept=".jpg,.jpeg,.png,.gif,.webp" class="form-input py-1.5 text-xs">
-                                </div>
-                            </div>
-                            <div class="flex items-center gap-2 pt-1">
-                                <button type="submit" class="btn-premium px-4 py-2 text-xs font-900">💾 Save Changes</button>
-                                <button type="button" onclick="toggleProjectEdit({{ p.id }})" class="btn-outline px-4 py-2 text-xs font-800">Cancel</button>
-                            </div>
-                        </form>
+                    <!-- Cropper Preview -->
+                    <div id="cropper-container" class="hidden space-y-3">
+                        <div class="glass-panel rounded-2xl p-3 overflow-hidden bg-[#FFFFFF]" style="max-height: 340px;">
+                            <img id="cropper-image" src="" alt="Preview" style="max-width: 100%; display: block;">
+                        </div>
+                        <div class="flex gap-2">
+                            <button type="button" id="crop-btn" class="btn-premium flex-1 py-2.5 text-sm text-center">✂️ Crop &amp; Use</button>
+                            <button type="button" id="cancel-crop-btn" class="btn-outline flex-1 py-2.5 text-sm text-center">Cancel</button>
+                        </div>
                     </div>
-                {% else %}
-                    <div class="text-sm text-[#1C1C1C] opacity-75 italic">No projects uploaded yet.</div>
-                {% endfor %}
-            </div>
+                    <input type="file" name="profile_pic" id="cropped-file" class="hidden">
+                </div>
 
-            <form method="POST" action="{{ url_for('user.add_portfolio_project') }}" enctype="multipart/form-data" class="mt-4 p-4 bg-[#FFFFFF] rounded-2xl border-2 border-[#1C1C1C] space-y-4">
-                {{ portfolio_form.csrf_token }}
-                <div class="space-y-1">
-                    <label class="text-xs font-800 text-[#1C1C1C] uppercase tracking-wider">Project Title</label>
-                    {{ portfolio_form.title(class="form-input py-2") }}
-                </div>
-                <div class="space-y-1">
-                    <label class="text-xs font-800 text-[#1C1C1C] uppercase tracking-wider">Description</label>
-                    {{ portfolio_form.description(class="form-input py-2 resize-none", rows="2") }}
-                </div>
-                <div class="space-y-1">
-                    <label class="text-xs font-800 text-[#1C1C1C] uppercase tracking-wider">Link (Optional)</label>
-                    {{ portfolio_form.project_url(class="form-input py-2", placeholder="https://...") }}
-                </div>
-                <div class="space-y-1">
-                    <label class="text-xs font-800 text-[#1C1C1C] uppercase tracking-wider">Cover Image</label>
-                    {{ portfolio_form.image(class="form-input py-2 text-xs", style="padding: 0.4rem;") }}
-                </div>
-                <button type="submit" class="btn-premium w-full py-2 text-sm">Upload Project 📁</button>
-            </form>
-        </div>
-
-        <!-- Danger Zone -->
-        <div class="mt-8 pt-6 border-t-2 border-[#1C1C1C] space-y-4">
-            <div>
-                <h3 class="text-base font-900 text-[#FF4F00]">Danger Zone</h3>
-                <p class="text-xs text-[#1C1C1C] opacity-75 mt-1 font-500">This action is permanent and cannot be undone.</p>
-            </div>
-            <form method="POST" action="{{ url_for('user.delete_account') }}"
-                  onsubmit="return confirm('Permanently deactivate your account? This cannot be undone.');">
-                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                <button type="submit"
-                        class="flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-800 text-[#FFFFFF]
-                               border-2 border-[#1C1C1C] bg-[#1C1C1C] hover:bg-[#FF4F00]
-                               transition-all shadow-[0_3px_0_#FF4F00]">
-                    🗑 Delete Account
+                <button type="submit" class="btn-premium w-full py-3.5 text-sm font-900">
+                    Save Profile Changes ✓
                 </button>
             </form>
+        </div>
+
+        <!-- RIGHT COLUMN: PORTFOLIO VAULT, AVAILABILITY & ACCOUNT SAFETY (5 cols) -->
+        <div class="lg:col-span-5 space-y-6">
+
+            <!-- CARD 1: PORTFOLIO PROJECTS STUDIO -->
+            <section class="bg-[#FFFFFF] border-2 border-[#1C1C1C] rounded-3xl shadow-[0_5px_0_#1C1C1C] overflow-hidden">
+                <div class="px-6 py-4 bg-[#FF4F00] text-[#FFFFFF] border-b-2 border-[#1C1C1C] flex items-center justify-between gap-2">
+                    <h2 class="text-base font-900 flex items-center gap-2">
+                        <span>🚀</span> Portfolio Projects
+                    </h2>
+                    <span class="px-2.5 py-0.5 rounded-full bg-[#FFFFFF] text-[#1C1C1C] border border-[#1C1C1C] text-[10px] font-900">
+                        {{ current_user.portfolio_projects|length }} Added
+                    </span>
+                </div>
+
+                <div class="p-5 space-y-4">
+                    <!-- Existing Projects with Edit & Delete -->
+                    <div class="space-y-3">
+                        {% for p in current_user.portfolio_projects %}
+                        <div class="bg-[#FFFFFF] p-3.5 rounded-2xl border-2 border-[#1C1C1C] shadow-[0_3px_0_#1C1C1C] space-y-3">
+                            <div class="flex items-start justify-between gap-2.5">
+                                <div class="flex items-center gap-3 min-w-0">
+                                    {% if p.image_url %}
+                                    <div class="w-11 h-11 rounded-xl bg-cover bg-center border-2 border-[#1C1C1C] shrink-0" style="background-image: url('{{ url_for('static', filename='portfolio_pics/' ~ p.image_url) }}')"></div>
+                                    {% else %}
+                                    <div class="w-11 h-11 rounded-xl bg-[#FFC400] border-2 border-[#1C1C1C] flex items-center justify-center text-sm font-900 text-[#1C1C1C] shrink-0">{{ p.title[0]|upper }}</div>
+                                    {% endif %}
+                                    <div class="min-w-0">
+                                        <div class="text-sm font-900 text-[#1C1C1C] truncate">{{ p.title }}</div>
+                                        {% if p.description %}
+                                        <div class="text-xs text-[#1C1C1C] opacity-75 truncate">{{ p.description }}</div>
+                                        {% endif %}
+                                        {% if p.project_url %}
+                                        <div class="text-[11px] font-700 text-[#FF4F00] truncate">{{ p.project_url }}</div>
+                                        {% endif %}
+                                    </div>
+                                </div>
+
+                                <div class="flex items-center gap-1.5 shrink-0">
+                                    <button type="button" onclick="toggleProjectEdit({{ p.id }})" class="px-2.5 py-1.5 rounded-lg bg-[#FFC400] hover:bg-[#1C1C1C] hover:text-[#FFFFFF] border-2 border-[#1C1C1C] text-[11px] font-900 text-[#1C1C1C] transition-colors">
+                                        ✏️ Edit
+                                    </button>
+                                    <form method="POST" action="{{ url_for('user.remove_portfolio_project', project_id=p.id) }}" onsubmit="return confirm('Delete {{ p.title }}?');">
+                                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                        <button type="submit" class="w-8 h-8 rounded-lg bg-[#FF4F00] border-2 border-[#1C1C1C] text-[#FFFFFF] flex items-center justify-center text-xs hover:bg-[#1C1C1C] font-900 transition-colors" title="Delete project">✕</button>
+                                    </form>
+                                </div>
+                            </div>
+
+                            <!-- Inline Pre-Filled Edit Drawer -->
+                            <form id="edit-proj-{{ p.id }}" method="POST" action="{{ url_for('user.edit_portfolio_project', project_id=p.id) }}" enctype="multipart/form-data" class="hidden pt-3 border-t-2 border-[#1C1C1C] space-y-2.5">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <div class="space-y-1">
+                                    <label class="text-[10px] font-800 uppercase tracking-wider text-[#1C1C1C]">Title</label>
+                                    <input type="text" name="title" required maxlength="100" value="{{ p.title }}" class="form-input py-1.5 text-xs">
+                                </div>
+                                <div class="space-y-1">
+                                    <label class="text-[10px] font-800 uppercase tracking-wider text-[#1C1C1C]">Description</label>
+                                    <textarea name="description" rows="2" class="form-input py-1.5 text-xs resize-none">{{ p.description or '' }}</textarea>
+                                </div>
+                                <div class="space-y-1">
+                                    <label class="text-[10px] font-800 uppercase tracking-wider text-[#1C1C1C]">Project URL</label>
+                                    <input type="text" name="project_url" value="{{ p.project_url or '' }}" placeholder="https://..." class="form-input py-1.5 text-xs">
+                                </div>
+                                <div class="space-y-1">
+                                    <label class="text-[10px] font-800 uppercase tracking-wider text-[#1C1C1C]">Replace Cover Image (Optional)</label>
+                                    <input type="file" name="image" accept=".jpg,.jpeg,.png,.gif,.webp" class="form-input py-1 text-xs">
+                                </div>
+                                <div class="flex items-center gap-2 pt-1">
+                                    <button type="submit" class="btn-premium px-4 py-1.5 text-xs font-900">💾 Save</button>
+                                    <button type="button" onclick="toggleProjectEdit({{ p.id }})" class="btn-outline px-3 py-1.5 text-xs font-800">Cancel</button>
+                                </div>
+                            </form>
+                        </div>
+                        {% else %}
+                        <div class="p-4 rounded-2xl border-2 border-dashed border-[#1C1C1C] text-center text-xs text-[#1C1C1C] opacity-75 font-600">
+                            No projects added yet. Publish your first project below!
+                        </div>
+                        {% endfor %}
+                    </div>
+
+                    <!-- Add New Project Composer -->
+                    <form method="POST" action="{{ url_for('user.add_portfolio_project') }}" enctype="multipart/form-data" class="pt-4 border-t-2 border-[#1C1C1C] space-y-3">
+                        {{ portfolio_form.csrf_token }}
+                        <div class="text-xs font-900 uppercase tracking-wider text-[#FF4F00]">+ Add New Project</div>
+                        <div class="space-y-1">
+                            <label class="text-[10px] font-800 text-[#1C1C1C] uppercase tracking-wider">Project Title</label>
+                            {{ portfolio_form.title(class="form-input py-2 text-xs", placeholder="e.g. SkillSwap Pro") }}
+                        </div>
+                        <div class="space-y-1">
+                            <label class="text-[10px] font-800 text-[#1C1C1C] uppercase tracking-wider">Description</label>
+                            {{ portfolio_form.description(class="form-input py-2 text-xs resize-none", rows="2", placeholder="Short summary of what you built...") }}
+                        </div>
+                        <div class="grid sm:grid-cols-2 gap-2.5">
+                            <div class="space-y-1">
+                                <label class="text-[10px] font-800 text-[#1C1C1C] uppercase tracking-wider">Link (Optional)</label>
+                                {{ portfolio_form.project_url(class="form-input py-2 text-xs", placeholder="https://...") }}
+                            </div>
+                            <div class="space-y-1">
+                                <label class="text-[10px] font-800 text-[#1C1C1C] uppercase tracking-wider">Cover Image</label>
+                                {{ portfolio_form.image(class="form-input py-1.5 text-xs") }}
+                            </div>
+                        </div>
+                        <button type="submit" class="btn-premium w-full py-2.5 text-xs font-900">Upload Project 📁</button>
+                    </form>
+                </div>
+            </section>
+
+            <!-- CARD 2: WEEKLY AVAILABILITY SCHEDULER -->
+            <section class="bg-[#FFFFFF] border-2 border-[#1C1C1C] rounded-3xl shadow-[0_5px_0_#1C1C1C] overflow-hidden">
+                <div class="px-6 py-4 bg-[#1C1C1C] text-[#FFFFFF] flex items-center justify-between gap-2">
+                    <h2 class="text-base font-900 flex items-center gap-2">
+                        <span>🗓️</span> Weekly Availability
+                    </h2>
+                    <span class="text-[10px] font-800 uppercase text-[#FFC400]">Auto-TZ Sync</span>
+                </div>
+
+                <div class="p-5 space-y-4">
+                    <div class="space-y-2">
+                        {% for slot in current_user.availability %}
+                        <div class="flex flex-wrap items-center justify-between gap-2 bg-[#FFC400] px-3 py-2 rounded-xl border-2 border-[#1C1C1C]">
+                            <div class="text-xs font-800 text-[#1C1C1C]">
+                                {% set days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"] %}
+                                <span class="font-900">{{ days[slot.day_of_week] }}</span>
+                                <span class="ml-1.5">{{ slot.start_time.strftime('%H:%M') }}–{{ slot.end_time.strftime('%H:%M') }}</span>
+                            </div>
+                            <form method="POST" action="{{ url_for('user.remove_availability', slot_id=slot.id) }}" class="inline">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <button type="submit" class="text-[#FFFFFF] bg-[#1C1C1C] hover:bg-[#FF4F00] text-[10px] px-2.5 py-1 rounded-lg font-800 transition-colors">Remove</button>
+                            </form>
+                        </div>
+                        {% else %}
+                        <p class="text-xs text-[#1C1C1C] opacity-75 italic">No weekly time slots added yet.</p>
+                        {% endfor %}
+                    </div>
+
+                    <form method="POST" action="{{ url_for('user.add_availability') }}" class="pt-3 border-t-2 border-[#1C1C1C] space-y-3">
+                        {{ availability_form.csrf_token }}
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                            <div>
+                                <label class="block text-[10px] font-800 text-[#1C1C1C] uppercase mb-1">Day</label>
+                                {{ availability_form.day_of_week(class="form-input py-1.5 text-xs") }}
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-800 text-[#1C1C1C] uppercase mb-1">From</label>
+                                {{ availability_form.start_time(class="form-input py-1.5 text-xs", type="time") }}
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-800 text-[#1C1C1C] uppercase mb-1">To</label>
+                                {{ availability_form.end_time(class="form-input py-1.5 text-xs", type="time") }}
+                            </div>
+                        </div>
+                        <button type="submit" class="btn-warm w-full py-2 text-xs font-900">Add Slot +</button>
+                    </form>
+                </div>
+            </section>
+
+            <!-- CARD 3: DANGER ZONE -->
+            <section class="bg-[#FFFFFF] border-2 border-[#1C1C1C] rounded-3xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                    <h3 class="text-sm font-900 text-[#FF4F00]">Danger Zone</h3>
+                    <p class="text-xs text-[#1C1C1C] opacity-75 font-500">Deactivate your SkillSwap account permanently.</p>
+                </div>
+                <form method="POST" action="{{ url_for('user.delete_account') }}"
+                      onsubmit="return confirm('Permanently deactivate your account? This cannot be undone.');" class="shrink-0">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit"
+                            class="px-4 py-2 rounded-xl text-xs font-800 text-[#FFFFFF] border-2 border-[#1C1C1C] bg-[#1C1C1C] hover:bg-[#FF4F00] transition-all shadow-[0_3px_0_#FF4F00] whitespace-nowrap">
+                        🗑 Delete Account
+                    </button>
+                </form>
+            </section>
         </div>
     </div>
 </div>
@@ -261,26 +324,36 @@
     const uploadText = document.getElementById('upload-text');
     let cropper = null;
 
+    if (!imageInput) return;
+
     imageInput.addEventListener('change', function(e) {
         const file = e.target.files[0];
         if (!file) return;
 
+        if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+            alert('Please upload a valid JPEG or PNG image.');
+            return;
+        }
+
         const reader = new FileReader();
-        reader.onload = function(ev) {
-            cropperImage.src = ev.target.result;
+        reader.onload = function(event) {
+            cropperImage.src = event.target.result;
             cropperContainer.classList.remove('hidden');
             uploadLabel.classList.add('hidden');
 
             if (cropper) cropper.destroy();
-
             cropper = new Cropper(cropperImage, {
                 aspectRatio: 1,
                 viewMode: 1,
-                minCropBoxWidth: 100,
-                minCropBoxHeight: 100,
-                background: false,
-                responsive: true,
-                autoCropArea: 0.9,
+                dragMode: 'move',
+                autoCropArea: 0.85,
+                restore: false,
+                guides: true,
+                center: true,
+                highlight: false,
+                cropBoxMovable: true,
+                cropBoxResizable: true,
+                toggleDragModeOnDblclick: false,
             });
         };
         reader.readAsDataURL(file);
