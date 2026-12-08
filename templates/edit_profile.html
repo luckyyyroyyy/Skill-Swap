@@ -139,20 +139,67 @@
                 <p class="text-xs text-[#1C1C1C] opacity-75 mt-1 font-500">Showcase your best work to build trust with potential swap partners.</p>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="space-y-3">
                 {% for p in current_user.portfolio_projects %}
-                    <div class="bg-[#FFFFFF] p-3 rounded-xl border-2 border-[#1C1C1C] relative group overflow-hidden shadow-[0_3px_0_#1C1C1C]">
-                        {% if p.image_url %}
-                            <div class="w-full h-24 rounded-lg bg-cover bg-center mb-2 border border-[#1C1C1C]" style="background-image: url('{{ url_for('static', filename='portfolio_pics/' ~ p.image_url) }}')"></div>
-                        {% endif %}
-                        <div class="text-sm font-800 truncate text-[#1C1C1C]">{{ p.title }}</div>
-                        <form method="POST" action="{{ url_for('user.remove_portfolio_project', project_id=p.id) }}" class="absolute top-2 right-2 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">
+                    <div class="bg-[#FFFFFF] p-4 rounded-2xl border-2 border-[#1C1C1C] shadow-[0_3px_0_#1C1C1C] space-y-3">
+                        <div class="flex items-start justify-between gap-3">
+                            <div class="flex items-center gap-3 min-w-0">
+                                {% if p.image_url %}
+                                <div class="w-12 h-12 rounded-xl bg-cover bg-center border-2 border-[#1C1C1C] shrink-0" style="background-image: url('{{ url_for('static', filename='portfolio_pics/' ~ p.image_url) }}')"></div>
+                                {% else %}
+                                <div class="w-12 h-12 rounded-xl bg-[#FFC400] border-2 border-[#1C1C1C] flex items-center justify-center text-base font-900 text-[#1C1C1C] shrink-0">{{ p.title[0]|upper }}</div>
+                                {% endif %}
+                                <div class="min-w-0">
+                                    <div class="text-sm font-900 text-[#1C1C1C] truncate">{{ p.title }}</div>
+                                    {% if p.description %}
+                                    <div class="text-xs text-[#1C1C1C] opacity-75 truncate">{{ p.description }}</div>
+                                    {% endif %}
+                                    {% if p.project_url %}
+                                    <div class="text-[11px] font-700 text-[#FF4F00] truncate">{{ p.project_url }}</div>
+                                    {% endif %}
+                                </div>
+                            </div>
+
+                            <div class="flex items-center gap-1.5 shrink-0">
+                                <button type="button" onclick="toggleProjectEdit({{ p.id }})" class="px-2.5 py-1.5 rounded-lg bg-[#FFC400] hover:bg-[#1C1C1C] hover:text-[#FFFFFF] border-2 border-[#1C1C1C] text-[11px] font-900 text-[#1C1C1C] transition-colors">
+                                    ✏️ Edit
+                                </button>
+                                <form method="POST" action="{{ url_for('user.remove_portfolio_project', project_id=p.id) }}" onsubmit="return confirm('Delete {{ p.title }}?');">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <button type="submit" class="w-8 h-8 rounded-lg bg-[#FF4F00] border-2 border-[#1C1C1C] text-[#FFFFFF] flex items-center justify-center text-xs hover:bg-[#1C1C1C] font-900 transition-colors" title="Delete project">✕</button>
+                                </form>
+                            </div>
+                        </div>
+
+                        <!-- Inline Edit Form -->
+                        <form id="edit-proj-{{ p.id }}" method="POST" action="{{ url_for('user.edit_portfolio_project', project_id=p.id) }}" enctype="multipart/form-data" class="hidden pt-3 border-t-2 border-[#1C1C1C] space-y-3">
                             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                            <button type="submit" class="w-7 h-7 sm:w-6 sm:h-6 rounded-md bg-[#FF4F00] border border-[#1C1C1C] text-[#FFFFFF] flex items-center justify-center text-xs hover:bg-[#1C1C1C] shadow-sm font-800">✕</button>
+                            <div class="space-y-1">
+                                <label class="text-[11px] font-800 uppercase tracking-wider text-[#1C1C1C]">Project Title</label>
+                                <input type="text" name="title" required maxlength="100" value="{{ p.title }}" class="form-input py-2 text-sm">
+                            </div>
+                            <div class="space-y-1">
+                                <label class="text-[11px] font-800 uppercase tracking-wider text-[#1C1C1C]">Description</label>
+                                <textarea name="description" rows="2" class="form-input py-2 text-sm resize-none">{{ p.description or '' }}</textarea>
+                            </div>
+                            <div class="grid sm:grid-cols-2 gap-3">
+                                <div class="space-y-1">
+                                    <label class="text-[11px] font-800 uppercase tracking-wider text-[#1C1C1C]">Link (Optional)</label>
+                                    <input type="text" name="project_url" value="{{ p.project_url or '' }}" placeholder="https://..." class="form-input py-2 text-xs">
+                                </div>
+                                <div class="space-y-1">
+                                    <label class="text-[11px] font-800 uppercase tracking-wider text-[#1C1C1C]">Replace Cover Image (Optional)</label>
+                                    <input type="file" name="image" accept=".jpg,.jpeg,.png,.gif,.webp" class="form-input py-1.5 text-xs">
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-2 pt-1">
+                                <button type="submit" class="btn-premium px-4 py-2 text-xs font-900">💾 Save Changes</button>
+                                <button type="button" onclick="toggleProjectEdit({{ p.id }})" class="btn-outline px-4 py-2 text-xs font-800">Cancel</button>
+                            </div>
                         </form>
                     </div>
                 {% else %}
-                    <div class="col-span-2 text-sm text-[#1C1C1C] opacity-75 italic">No projects uploaded yet.</div>
+                    <div class="text-sm text-[#1C1C1C] opacity-75 italic">No projects uploaded yet.</div>
                 {% endfor %}
             </div>
 
@@ -273,6 +320,11 @@
         imageInput.value = '';
     });
 })();
+
+function toggleProjectEdit(projectId) {
+    const form = document.getElementById(`edit-proj-${projectId}`);
+    if (form) form.classList.toggle('hidden');
+}
 </script>
 
 {% endblock %}

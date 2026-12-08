@@ -367,29 +367,38 @@ def edit_profile():
     return render_template("edit_profile.html", form=form, availability_form=availability_form, portfolio_form=portfolio_form)
 
 
+def _save_portfolio_image(file):
+    """Save an uploaded portfolio cover image cleanly and return its stored filename."""
+    if not file or not getattr(file, "filename", None):
+        return None
+    import uuid
+    raw_name = secure_filename(file.filename)
+    if not raw_name:
+        return None
+    filename = f"{uuid.uuid4().hex}_{raw_name}"
+    filepath = os.path.join(current_app.root_path, "static", "portfolio_pics", filename)
+    os.makedirs(os.path.dirname(filepath), exist_ok=True)
+    file.save(filepath)
+    return filename
+
+
 @user_bp.route("/add_portfolio_project", methods=["POST"])
 @login_required
 def add_portfolio_project():
     form = PortfolioProjectForm()
     if form.validate_on_submit():
         try:
-            filename = None
-            if form.image.data:
-                file = form.image.data
-                filename = secure_filename(file.filename)
-                
-                import uuid
-                filename = f"{uuid.uuid4().hex}_{filename}"
-                filepath = os.path.join(current_app.root_path, "static", "portfolio_pics", filename)
-                os.makedirs(os.path.dirname(filepath), exist_ok=True)
-                file.save(filepath)
+            filename = _save_portfolio_image(form.image.data)
+            url_val = (form.project_url.data or "").strip()
+            if url_val and not url_val.startswith(("http://", "https://")):
+                url_val = f"https://{url_val}"
 
             project = PortfolioProject(
                 user_id=current_user.id,
-                title=form.title.data,
-                description=form.description.data or None,
-                project_url=form.project_url.data or None,
-                image_url=filename
+                title=form.title.data.strip(),
+                description=(form.description.data or "").strip() or None,
+                project_url=url_val or None,
+                image_url=filename,
             )
             db.session.add(project)
             db.session.commit()
@@ -399,6 +408,42 @@ def add_portfolio_project():
             logger.error(f"Error adding portfolio project: {e}")
             flash("An error occurred.", "danger")
     return redirect(url_for("user.edit_profile"))
+
+
+@user_bp.route("/edit_portfolio_project/<int:project_id>", methods=["POST"])
+@login_required
+def edit_portfolio_project(project_id):
+    project = db.session.get(PortfolioProject, project_id)
+    if not project or project.user_id != current_user.id:
+        flash("Project not found or unauthorized.", "danger")
+        return redirect(url_for("user.edit_profile"))
+
+    title = (request.form.get("title") or "").strip()
+    if not title or len(title) > 100:
+        flash("Please provide a project title (1–100 characters).", "danger")
+        return redirect(url_for("user.edit_profile"))
+
+    try:
+        project.title = title
+        project.description = (request.form.get("description") or "").strip() or None
+        url_val = (request.form.get("project_url") or "").strip()
+        if url_val and not url_val.startswith(("http://", "https://")):
+            url_val = f"https://{url_val}"
+        project.project_url = url_val or None
+
+        uploaded = request.files.get("image")
+        new_img = _save_portfolio_image(uploaded)
+        if new_img:
+            project.image_url = new_img
+
+        db.session.commit()
+        flash(f"Updated '{project.title}' successfully! ✨", "success")
+    except Exception as e:
+        db.session.rollback()
+        logger.error(f"Error editing portfolio project {project_id}: {e}")
+        flash("Could not update project. Please try again.", "danger")
+    return redirect(url_for("user.edit_profile"))
+
 
 @user_bp.route("/remove_portfolio_project/<int:project_id>", methods=["POST"])
 @login_required

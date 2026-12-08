@@ -988,6 +988,55 @@ class TestAdvancedFeatures:
         assert b"ExpenseOrbit" in res.data
         assert b"Python" in res.data
 
+    def test_edit_portfolio_project(self, test_client, test_user, test_user2):
+        """Test editing an existing portfolio project and blocking unauthorized edits."""
+        from models import PortfolioProject
+
+        with app.app_context():
+            proj = PortfolioProject(
+                user_id=test_user.id,
+                title="ExpenseOrbit",
+                description="Initial description",
+                project_url="https://example.com/old",
+            )
+            db.session.add(proj)
+            db.session.commit()
+            proj_id = proj.id
+
+        # Non-owner cannot edit
+        test_client.post("/login", data={"email": "test2@example.com", "password": "testpassword123"})
+        unauth = test_client.post(
+            f"/edit_portfolio_project/{proj_id}",
+            data={"title": "Hacked", "description": "Nope"},
+            follow_redirects=True,
+        )
+        assert unauth.status_code == 200
+        with app.app_context():
+            assert db.session.get(PortfolioProject, proj_id).title == "ExpenseOrbit"
+
+        # Owner can update title, description, and auto-prefixed URL
+        test_client.get("/logout")
+        test_client.post("/login", data={"email": "test@example.com", "password": "testpassword123"})
+        edit_res = test_client.get("/edit_profile")
+        assert edit_res.status_code == 200
+        assert b"edit_portfolio_project" in edit_res.data
+
+        ok_res = test_client.post(
+            f"/edit_portfolio_project/{proj_id}",
+            data={
+                "title": "ExpenseOrbit Pro",
+                "description": "Personal finance tracker built with Flask",
+                "project_url": "expenseorbit.example.com",
+            },
+            follow_redirects=True,
+        )
+        assert ok_res.status_code == 200
+        with app.app_context():
+            updated = db.session.get(PortfolioProject, proj_id)
+            assert updated.title == "ExpenseOrbit Pro"
+            assert updated.description == "Personal finance tracker built with Flask"
+            assert updated.project_url == "https://expenseorbit.example.com"
+
 
 if __name__ == "__main__":
     pytest.main([__file__, "-v"])
